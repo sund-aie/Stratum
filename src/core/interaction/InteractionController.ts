@@ -33,6 +33,7 @@ interface Gesture {
   button: number;
   // tool-specific scratch
   originalPixels?: ImageData;
+  origOffset?: { x: number; y: number };
   origPaths?: VectorLayer['paths'];
   origText?: { x: number; y: number };
   lassoPoints?: { x: number; y: number }[];
@@ -556,12 +557,11 @@ export class InteractionController {
     const layer = s.document?.layers.find((l) => l.id === s.activeLayerId);
     if (!layer) return;
     this.store.beginHistory('Move');
-    if (layer.type === 'raster' && (layer as RasterLayer).pixelData) {
-      this.gesture!.originalPixels = new ImageData(
-        new Uint8ClampedArray((layer as RasterLayer).pixelData!.data),
-        (layer as RasterLayer).pixelData!.width,
-        (layer as RasterLayer).pixelData!.height
-      );
+    if (layer.type === 'raster') {
+      // Non-destructive: raster move adjusts the layer offset (compositor + all pixel ops
+      // are offset-aware). No full-buffer clone, and pixels moved off-canvas are kept.
+      const rl = layer as RasterLayer;
+      this.gesture!.origOffset = { x: rl.x ?? 0, y: rl.y ?? 0 };
     } else if (layer.type === 'vector') {
       this.gesture!.origPaths = JSON.parse(JSON.stringify((layer as VectorLayer).paths));
     } else if (layer.type === 'text') {
@@ -575,8 +575,9 @@ export class InteractionController {
     const s = this.store.getState();
     const layer = s.document?.layers.find((l) => l.id === s.activeLayerId);
     if (!layer) return;
-    if (layer.type === 'raster' && g.originalPixels) {
-      (layer as RasterLayer).pixelData = paint.translateImageData(g.originalPixels, dx, dy);
+    if (layer.type === 'raster' && g.origOffset) {
+      (layer as RasterLayer).x = g.origOffset.x + dx;
+      (layer as RasterLayer).y = g.origOffset.y + dy;
     } else if (layer.type === 'vector' && g.origPaths) {
       (layer as VectorLayer).paths = g.origPaths.map((p) => ({
         ...p,
@@ -601,15 +602,17 @@ export class InteractionController {
     this.store.commitHistory('Move');
   }
 
-  /** Arrow-key nudge for the active layer. */
+  /** Arrow-key nudge for the active layer (offset-based, non-destructive). */
   nudge(dx: number, dy: number): void {
     const s = this.store.getState();
     const layer = s.document?.layers.find((l) => l.id === s.activeLayerId);
-    if (!layer || layer.type !== 'raster' || !(layer as RasterLayer).pixelData) return;
+    if (!layer || layer.type !== 'raster') return;
+    const rl = layer as RasterLayer;
     this.store.commit('Nudge', () => {
-      const rl = layer as RasterLayer;
-      rl.pixelData = paint.translateImageData(rl.pixelData!, dx, dy);
-      this.store.dispatch({ type: 'UPDATE_LAYER', payload: { id: layer.id, changes: {} } });
+      this.store.dispatch({
+        type: 'UPDATE_LAYER',
+        payload: { id: layer.id, changes: { x: (rl.x ?? 0) + dx, y: (rl.y ?? 0) + dy } },
+      });
     });
   }
 

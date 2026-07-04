@@ -112,5 +112,31 @@ describe('interaction spine smoke', () => {
     }
     expect(painted).toBe(true);
     expect((store as any).undoStack.length).toBe(undosBefore + 1);
+
+    // --- Move is non-destructive: a drag adjusts the layer offset, not the pixels ---
+    store.dispatch({ type: 'SET_ACTIVE_TOOL', payload: 'move' });
+    const layerBefore = store.getState().document!.layers.find(
+      (l) => l.id === store.getState().activeLayerId
+    ) as any;
+    const pixelsBefore = layerBefore.pixelData;
+
+    canvas.fire('pointerdown', ev(10, 10));
+    canvas.fire('pointermove', ev(17, 13));
+    (winHandlers['pointerup'] || []).forEach((fn) => fn(ev(17, 13)));
+
+    const layerAfter = store.getState().document!.layers.find(
+      (l) => l.id === store.getState().activeLayerId
+    ) as any;
+    expect(layerAfter.x).toBe(7);
+    expect(layerAfter.y).toBe(3);
+    expect(layerAfter.pixelData).toBe(pixelsBefore); // same buffer — nothing clipped/copied
+
+    // Arrow nudge is offset-based too
+    controller.nudge(-2, 5);
+    const nudged = store.getState().document!.layers.find(
+      (l) => l.id === store.getState().activeLayerId
+    ) as any;
+    expect(nudged.x).toBe(5);
+    expect(nudged.y).toBe(8);
   });
 });

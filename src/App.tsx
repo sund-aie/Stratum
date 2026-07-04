@@ -203,7 +203,7 @@ function App() {
             onDrop={onDrop}
           >
             <canvas ref={canvasRef} />
-            {ready && !state.document && commands && (
+            {ready && !state.document && !dialog && commands && (
               <div
                 style={{
                   position: 'absolute',
@@ -211,7 +211,6 @@ function App() {
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  pointerEvents: dialog ? 'none' : 'auto',
                 }}
               >
                 <div className="dialog" style={{ padding: 0 }}>

@@ -380,23 +380,30 @@ export const NavigatorPanel: React.FC = () => {
   const { engine, commands } = useApp();
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
+  // Refresh only when document CONTENT changes (state.revision), never on pan/zoom —
+  // composeArtboardCopy is a full-resolution composite, so keying this on the viewport
+  // reintroduced O(image) work per frame. Debounced so slider drags coalesce.
   useEffect(() => {
-    const c = canvasRef.current;
-    if (!c || !state.document) return;
-    try {
-      const comp = engine.composeArtboardCopy(state.document, true);
-      const maxW = 200;
-      const scale = Math.min(maxW / comp.width, 120 / comp.height, 1);
-      c.width = Math.max(1, Math.round(comp.width * scale));
-      c.height = Math.max(1, Math.round(comp.height * scale));
-      const ctx = c.getContext('2d')!;
-      ctx.imageSmoothingEnabled = true;
-      ctx.clearRect(0, 0, c.width, c.height);
-      ctx.drawImage(comp, 0, 0, c.width, c.height);
-    } catch {
-      /* ignore */
-    }
-  }, [state.document, state.viewport, engine]);
+    const t = window.setTimeout(() => {
+      const c = canvasRef.current;
+      const doc = getStore().getState().document;
+      if (!c || !doc) return;
+      try {
+        const comp = engine.composeArtboardCopy(doc, true);
+        const maxW = 200;
+        const scale = Math.min(maxW / comp.width, 120 / comp.height, 1);
+        c.width = Math.max(1, Math.round(comp.width * scale));
+        c.height = Math.max(1, Math.round(comp.height * scale));
+        const ctx = c.getContext('2d')!;
+        ctx.imageSmoothingEnabled = true;
+        ctx.clearRect(0, 0, c.width, c.height);
+        ctx.drawImage(comp, 0, 0, c.width, c.height);
+      } catch {
+        /* ignore */
+      }
+    }, 250);
+    return () => window.clearTimeout(t);
+  }, [state.revision, engine]);
 
   return (
     <div>
