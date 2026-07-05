@@ -24,3 +24,9 @@ target/
 
 # OS
 .DS_Store
+
+# Installer outputs
+portable/
+desktop/app/
+desktop/release/
+desktop/node_modules/

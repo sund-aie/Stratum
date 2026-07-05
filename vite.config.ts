@@ -3,6 +3,8 @@ import react from '@vitejs/plugin-react';
 import path from 'path';
 
 export default defineConfig({
+  // Relative asset paths so the build also runs from file:// (desktop shell, portable build).
+  base: './',
   plugins: [react()],
   resolve: {
     alias: {

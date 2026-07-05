@@ -1,16 +1,22 @@
 {
   "name": "Stratum — Unified Canvas",
   "short_name": "Stratum",
-  "description": "A browser-based raster, vector, and photo editor",
-  "start_url": "/",
+  "description": "A browser-based raster, vector, and photo editor — fully local and private",
+  "start_url": ".",
   "display": "standalone",
-  "background_color": "#1e1e1e",
-  "theme_color": "#007acc",
+  "background_color": "#5d5d5d",
+  "theme_color": "#d4d0c8",
   "icons": [
     {
-      "src": "/favicon.svg",
-      "sizes": "64x64",
-      "type": "image/svg+xml",
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]

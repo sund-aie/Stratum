@@ -40,6 +40,19 @@ describe('workspace toolbox sets (Part B)', () => {
     expect(p).not.toContain('brush');
   });
 
+  it('every toolbox id exists in the registry (no ghost tools rendering placeholders)', () => {
+    const registryIds = new Set(getToolRegistry().getAllTools().map((t) => t.id));
+    const ghosts: string[] = [];
+    (['pixel', 'vector', 'photo'] as const).forEach((mode) =>
+      TOOLBOX_GROUPS_BY_MODE[mode].flat().forEach((g) =>
+        [g.primary, ...g.members].forEach((id) => {
+          if (!registryIds.has(id)) ghosts.push(`${mode}:${id}`);
+        })
+      )
+    );
+    expect(ghosts).toEqual([]);
+  });
+
   it('every registry tool (except library views) is surfaced in at least one mode', () => {
     const surfaced = new Set<string>();
     (['pixel', 'vector', 'photo'] as const).forEach((mode) =>

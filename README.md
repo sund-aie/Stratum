@@ -17,6 +17,29 @@ npm run build    # tsc + vite build
 npm test         # vitest unit tests (color, coords, blend, flood, selection)
 ```
 
+## Install (fully local — nothing ever leaves your machine)
+
+Three ways to install, from lightest to most native:
+
+1. **Portable single file** — `npm run build:portable` produces `portable/Stratum.html`
+   (~340 KB): the entire app inlined into one HTML file. Copy it anywhere and double-click;
+   it runs straight from `file://` with no server, no install, no network.
+
+2. **Install from the browser (PWA)** — serve `dist/` (any static server, e.g.
+   `npx http-server dist`), open it in Chrome/Edge, and use the browser's *Install app*
+   button. You get a desktop icon and a standalone window; a service worker caches the app
+   locally so it keeps working fully offline.
+
+3. **Native desktop installers** — `npm run dist:desktop` builds the app, wraps it in a
+   minimal desktop shell (`desktop/`), and produces real installers via electron-builder:
+   Windows **NSIS .exe**, macOS **.dmg**, Linux **AppImage + .deb** (build on the target OS,
+   or `cd desktop && npm run dist:win|mac|linux`). Output lands in `desktop/release/`.
+   The shell loads only local files, blocks all external navigation, and adds no telemetry.
+
+> Note: the desktop targets download the runtime binary from GitHub at build time, so they
+> must be built on a machine with normal internet access (sandboxed/proxied CI that blocks
+> GitHub release downloads can still use paths 1 and 2).
+
 ## Interface
 
 Default theme is **CS2 (2006)** — single-column toolbox with flyout groups, options bar with
