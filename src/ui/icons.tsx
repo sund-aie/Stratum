@@ -1,617 +1,121 @@
 /**
- * Stratum icon set — monochrome SVG recreations of the classic 2006-era toolbox glyphs
- * and panel/menu icons (PD-3). No emoji or color icon packs anywhere in the UI.
+ * The icon set: one-colour glyphs on a 20 px grid, drawn for this app.
  *
- * All glyphs are drawn in a 16x16 box and inherit `currentColor`, so the theme controls
- * their color (black on the CS2 gray chrome). Outline glyphs use stroke; solid glyphs fill.
+ * Each icon is a list of path parts separated by "|". A prefix sets how a part is painted:
+ * s stroke (default), t thin, b bold, d dashed, f solid, g grey tone, o paper fill with an outline, k knocked out.
  */
 import React from 'react';
 
-type G = React.ReactNode;
+const ARROW = 'M5 2.2V15.6L8.4 12.5L10.7 17.6L12.9 16.6L10.6 11.6H15.2Z';
+const DROP = 'M10 2.6C12.4 6.2 15 9 15 12.2A5 5 0 0 1 5 12.2C5 9 7.6 6.2 10 2.6Z';
+const NIB = 'M3 3L8.2 4.4C11.6 5.4 13.6 7.6 14.4 11.2L16.8 13.6L13.6 16.8L11.2 14.4C7.6 13.6 5.4 11.6 4.4 8.2Z';
+const NIB2 = `o:${NIB}|t:M3 3L9 9|f:M9.6 8.2A1.4 1.4 0 1 0 9.6 11A1.4 1.4 0 1 0 9.6 8.2Z`;
+const LENS = 'M8.2 3.2A5 5 0 1 0 8.2 13.2A5 5 0 1 0 8.2 3.2Z|b:M12 12L16.8 16.8';
+const HAND = 'M6.2 10.4V5.2C6.2 3.9 8 3.9 8 5.2V9V3.9C8 2.5 9.9 2.5 9.9 3.9V9V4.4C9.9 3.1 11.8 3.1 11.8 4.4V9.4V6C11.8 4.8 13.6 4.8 13.6 6V12.2C13.6 15.4 12 17.4 9.4 17.4C7.4 17.4 6.4 16.6 5.4 15L2.9 11.2C2.2 10 3.7 9 4.7 10Z';
+const BRUSH = 'M16.9 2.4C15.2 3 10.4 7.4 8.6 9.6L10.6 11.5C12.8 9.7 16.6 4.6 16.9 2.4Z';
+const TUFT = 'M7.8 10.5C6 10.6 5.4 12 5.2 13.6C5 15.2 4 16 2.6 16.4C5.6 17.6 9.6 16.8 9.7 12.4Z';
+const STAMP = 'M7.6 4.6A2.4 2.4 0 1 1 12.4 4.6C12.4 6.4 11.4 7.2 11.4 9.2C11.4 10.2 12 10.6 13.4 10.6H15.4V13.6H4.6V10.6H6.6C8 10.6 8.6 10.2 8.6 9.2C8.6 7.2 7.6 6.4 7.6 4.6Z';
+const BANDAGE = 'M12.6 3.2A2.9 2.9 0 0 1 16.8 7.4L7.4 16.8A2.9 2.9 0 0 1 3.2 12.6Z';
+const ERASER = 'M10.6 4.2L16.6 9.4L11 15.6H6.4L3.2 12.8Z';
+const PENCIL = 'M14.4 2.8L17.2 5.6L7 15.8L2.8 17.2L4.2 13Z';
+const EYE = 'M2 10C4.4 6.4 7 4.8 10 4.8C13 4.8 15.6 6.4 18 10C15.6 13.6 13 15.2 10 15.2C7 15.2 4.4 13.6 2 10Z';
+const STAR = 'M10 2.2L12.3 7.4L18 8L13.8 11.8L15 17.4L10 14.5L5 17.4L6.2 11.8L2 8L7.7 7.4Z';
+const BALL = 'M10 3A7 7 0 1 0 10 17A7 7 0 1 0 10 3Z';
+const FOLDER = 'M2.5 5H7.6L9.2 6.8H17.5V15.8H2.5Z';
+const BUCKET = 'M8.8 3.4L15.4 10L9 16.2C7.8 17.2 6.6 17 5.8 16.2L3 13.4C2.2 12.6 2.2 11.4 3 10.4Z';
+const CAN = 'M7 7.4H13V17H7Z|f:M8.6 4.4H11.4V7.4H8.6Z|f:M8.8 2.8H11.2V4H8.8Z';
+const TEE = 'M4 3.4H16V7H14.8C14.6 5.4 14 5 12.4 5H11V14.8C11 15.8 11.4 16.2 12.8 16.3V17.2H7.2V16.3C8.6 16.2 9 15.8 9 14.8V5H7.6C6 5 5.4 5.4 5.2 7H4Z';
 
-const S = 1.3; // default stroke width
-
-// Convenience wrappers keep the glyph table compact and consistent.
-const stroke = (children: G): G => (
-  <g fill="none" stroke="currentColor" strokeWidth={S} strokeLinecap="round" strokeLinejoin="round">
-    {children}
-  </g>
-);
-const solid = (children: G): G => <g fill="currentColor" stroke="none">{children}</g>;
-
-export const glyphs: Record<string, G> = {
-  generic: solid(<circle cx="8" cy="8" r="2.2" />),
-
-  // ---- Selection / move ----
-  move: stroke(
-    <>
-      <path d="M8 1.5v13M1.5 8h13" />
-      <path d="M8 1.5l-2 2M8 1.5l2 2M8 14.5l-2-2M8 14.5l2-2M1.5 8l2-2M1.5 8l2 2M14.5 8l-2-2M14.5 8l-2 2" />
-    </>
-  ),
-  marqueeRect: (
-    <rect x="2" y="3.5" width="12" height="9" fill="none" stroke="currentColor" strokeWidth="1.2" strokeDasharray="2 1.3" />
-  ),
-  marqueeEllipse: (
-    <ellipse cx="8" cy="8" rx="6" ry="4.5" fill="none" stroke="currentColor" strokeWidth="1.2" strokeDasharray="2 1.3" />
-  ),
-  lasso: stroke(
-    <path d="M3 11c-1.6-1.2-1.8-4 .5-5.6C6 3.8 9.6 3.8 11.7 5.4c1.9 1.4 1.7 3.8.2 4.6-1.4.8-2.7-.2-2.3-1.4.3-1 1.7-1 2 0" />
-  ),
-  lassoPoly: stroke(
-    <>
-      <path d="M3 5l5-2 5 3-2 6-6 .5L3 5z" />
-      <circle cx="3" cy="5" r="0.6" fill="currentColor" />
-      <circle cx="8" cy="3" r="0.6" fill="currentColor" />
-      <circle cx="13" cy="6" r="0.6" fill="currentColor" />
-    </>
-  ),
-  lassoMagnet: stroke(
-    <>
-      <path d="M3.5 10c-1.4-1.2-1.2-3.8 1-5 2-1.1 5-1 6.6.6" />
-      <path d="M11 11.5V9m3 2.5V9" />
-      <path d="M11 9a1.5 1.5 0 013 0" />
-    </>
-  ),
-  wand: stroke(
-    <>
-      <path d="M4 13l7-7" />
-      <path d="M11.5 5.5l1.5-1.5" />
-      <path d="M13 8.5l1.4.4M9 2.6l.4 1.4M13.4 3l-.9.9M5.5 4l1 .3" />
-    </>
-  ),
-  quickSelect: stroke(
-    <>
-      <circle cx="6" cy="6" r="3.2" strokeDasharray="1.6 1.2" />
-      <path d="M9 9l4 4" />
-      <path d="M11 11l2.4-.5-.5 2.4" fill="currentColor" />
-    </>
-  ),
-  crop: solid(
-    <>
-      <path d="M4 1h1.2v10.8H15V13H4z" />
-      <path d="M1 4h10.8v9.8H13V4H1z" opacity="0" />
-      <path d="M11 3h1.2v11H11zM2 11h12v1.2H2z" opacity="0" />
-      <path d="M11.8 15h-1.2V4.2H1V3h10.8z" />
-    </>
-  ),
-  slice: stroke(
-    <>
-      <path d="M2.5 13.5l7-9" />
-      <path d="M9.5 4.5l3 2-1.5 3-3.5.5" fill="currentColor" />
-    </>
-  ),
-  eyedropper: stroke(
-    <>
-      <path d="M10.5 3.2l2.3 2.3" />
-      <path d="M11.6 2.1l2.3 2.3a1 1 0 010 1.4l-1 1-3.7-3.7 1-1a1 1 0 011.4 0z" fill="currentColor" />
-      <path d="M9.2 5.1l-6 6c-.4.4-.5 1-.2 1.5.4.6 1.2.7 1.7.2l6-6" />
-    </>
-  ),
-  colorSampler: stroke(
-    <>
-      <path d="M11.5 2.2l2.3 2.3a1 1 0 010 1.4l-6.6 6.6-3.7-3.7L9.7 2.2a1 1 0 011.4 0z" />
-      <circle cx="4" cy="12.5" r="1.4" fill="currentColor" />
-    </>
-  ),
-  ruler: stroke(
-    <>
-      <path d="M2 9l7-7 5 5-7 7z" />
-      <path d="M5 5l1 1M7 3l1.5 1.5M9 7l1 1M7 9l1.5 1.5" />
-    </>
-  ),
-  healingSpot: stroke(
-    <>
-      <ellipse cx="8" cy="8" rx="4.5" ry="3.5" transform="rotate(45 8 8)" />
-      <path d="M6 8h4M8 6v4" />
-    </>
-  ),
-  healing: stroke(
-    <>
-      <rect x="3" y="6" width="10" height="4" rx="2" transform="rotate(-30 8 8)" />
-      <path d="M6.5 6.2l3 3.6" />
-    </>
-  ),
-  patch: (
-    <g>
-      <path d="M3 5l4-2 6 4-2 5-6 .5z" fill="none" stroke="currentColor" strokeWidth="1.2" strokeDasharray="2 1.2" />
-    </g>
-  ),
-  brush: solid(
-    <path d="M13.6 2.6c.5.5.4 1.2-.2 1.9L8.8 9 7 7.2l4.5-4.6c.7-.6 1.5-.6 2.1 0zM6.4 8.1L8 9.7c-.3 1.2-1 2.4-2.3 2.9-1 .4-2.4.3-3.2 1 .3-1 .4-2.2.9-3.2.6-1.2 1.8-2 3-2.3z" />
-  ),
-  pencil: solid(
-    <>
-      <path d="M11.8 2.3l1.9 1.9-1.2 1.2-1.9-1.9z" />
-      <path d="M10 4l1.9 1.9L5.4 12.4 3 13l.6-2.4z" />
-    </>
-  ),
-  colorReplace: stroke(
-    <>
-      <path d="M12.8 3.2c.5.5.4 1.1-.2 1.7L9 8.5 7.5 7l3.6-3.6c.6-.6 1.2-.7 1.7-.2z" fill="currentColor" />
-      <path d="M6 8c-1.6.6-2.4 2.2-3 4 1.8-.4 3.4-1.2 4-2.8" />
-      <circle cx="5" cy="11" r="2.6" strokeDasharray="1.4 1.1" />
-    </>
-  ),
-  clone: stroke(
-    <>
-      <rect x="6.5" y="2.5" width="3" height="2.5" fill="currentColor" />
-      <path d="M5 5h6l-1 2.5H6z" fill="currentColor" />
-      <path d="M7 7.5v3M9 7.5v3" />
-      <rect x="5.5" y="10.5" width="5" height="3" />
-    </>
-  ),
-  patternStamp: stroke(
-    <>
-      <path d="M5 5h6l-1 2.5H6z" fill="currentColor" />
-      <rect x="6.5" y="2.5" width="3" height="2.5" fill="currentColor" />
-      <rect x="5.5" y="9.5" width="5" height="4" />
-      <path d="M6.5 11h1M8.5 11h1M6.5 12.5h1M8.5 12.5h1" />
-    </>
-  ),
-  historyBrush: solid(
-    <>
-      <path d="M13.6 2.6c.5.5.4 1.2-.2 1.9L9 9 7.2 7.2l4.3-4.6c.7-.6 1.5-.6 2.1 0zM6.4 8.1L8 9.7c-.3 1.2-1 2.4-2.3 2.9-1 .4-2.4.3-3.2 1 .3-1 .4-2.2.9-3.2.6-1.2 1.8-2 3-2.3z" />
-    </>
-  ),
-  eraser: stroke(
-    <>
-      <path d="M3 11l5-5 4 4-2 2H5z" fill="currentColor" />
-      <path d="M8 6l3-3 3 3-3 3" />
-      <path d="M5 13.5h8" />
-    </>
-  ),
-  gradient: (
-    <g>
-      <rect x="2" y="3.5" width="12" height="9" fill="url(#strat-grad)" stroke="currentColor" strokeWidth="1" />
-      <defs>
-        <linearGradient id="strat-grad" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="currentColor" />
-          <stop offset="1" stopColor="currentColor" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-    </g>
-  ),
-  bucket: stroke(
-    <>
-      <path d="M3 6.5l5-3.5 4.5 6.5-4.7 2.8z" fill="currentColor" />
-      <path d="M12.5 9.5c1 .8 1.5 1.8 1 2.6-.6.8-1.6.4-1.7-.6-.1-.7.4-1.4.7-2z" fill="currentColor" />
-      <path d="M2 9l1.5-2.5" />
-    </>
-  ),
-  blur: solid(<path d="M8 2.5C5.5 6 4 8 4 9.7A4 4 0 008 13.5 4 4 0 0012 9.7C12 8 10.5 6 8 2.5z" />),
-  sharpen: stroke(
-    <>
-      <path d="M8 2l4 11H4z" fill="currentColor" />
-    </>
-  ),
-  smudge: stroke(
-    <>
-      <path d="M5 12c0-2 1-3 2.5-3.5C9 8 9.5 7 9 6c-.4-.8.2-1.6 1-1.4.7.2 1 1 .8 2.2-.3 1.7-1.3 3-3 3.7" />
-      <circle cx="5" cy="12.5" r="1" fill="currentColor" />
-    </>
-  ),
-  dodge: stroke(
-    <>
-      <circle cx="6" cy="6" r="3" />
-      <path d="M8.3 8.3l4 4" />
-    </>
-  ),
-  burn: stroke(
-    <>
-      <path d="M9 2.5c-1.5 2-3.5 3.2-3.5 5.8A3.5 3.5 0 009 11.8c2.3 0 3.6-1.8 3.2-3.8" fill="currentColor" />
-      <path d="M9 7.5c.7.4 1 1 .8 1.8" stroke="#fff" />
-    </>
-  ),
-  sponge: stroke(
-    <>
-      <rect x="3" y="6" width="10" height="6" rx="2" fill="currentColor" />
-      <circle cx="6" cy="9" r="0.7" fill="#fff" />
-      <circle cx="9" cy="8.5" r="0.7" fill="#fff" />
-      <circle cx="10.5" cy="10.5" r="0.7" fill="#fff" />
-      <circle cx="6.5" cy="11" r="0.6" fill="#fff" />
-    </>
-  ),
-  pen: stroke(
-    <>
-      <path d="M6 13l-2 1 1-2 5.5-8.5 2 1.5z" fill="currentColor" />
-      <path d="M5 12l1.5 1" />
-      <circle cx="12.3" cy="3" r="1.1" />
-    </>
-  ),
-  addAnchor: stroke(
-    <>
-      <path d="M6 13l-2 1 1-2 5.5-8.5 2 1.5z" fill="currentColor" />
-      <path d="M11.5 11.5h3M13 10v3" />
-    </>
-  ),
-  deleteAnchor: stroke(
-    <>
-      <path d="M6 13l-2 1 1-2 5.5-8.5 2 1.5z" fill="currentColor" />
-      <path d="M11.5 11.5h3" />
-    </>
-  ),
-  convertPoint: stroke(<path d="M3 12c0-5 3-8 8-8" />),
-  type: solid(<path d="M3 2.5h10V5h-1.2V4H8.6v8H10v1.2H6V12h1.4V4H4.2v1H3z" />),
-  typeVertical: solid(
-    <g transform="rotate(90 8 8)">
-      <path d="M3 2.5h10V5h-1.2V4H8.6v8H10v1.2H6V12h1.4V4H4.2v1H3z" />
-    </g>
-  ),
-  typeMask: (
-    <g>
-      <rect x="1.5" y="2.5" width="13" height="11" fill="none" stroke="currentColor" strokeWidth="1" strokeDasharray="2 1.2" />
-      <path d="M5 5h6v1.4h-2.2v4.6h-1.6V6.4H5z" fill="currentColor" />
-    </g>
-  ),
-  pathSelect: solid(<path d="M4 2l9 5.5-3.7.8 2.3 4-1.7.9-2.3-4.1L4 12z" />),
-  directSelect: stroke(<path d="M4 2l9 5.5-3.7.8 2.3 4-1.7.9-2.3-4.1L4 12z" fill="none" />),
-  shapeRect: solid(<rect x="2.5" y="4" width="11" height="8" />),
-  shapeRounded: solid(<rect x="2.5" y="4" width="11" height="8" rx="2.5" />),
-  shapeEllipse: solid(<ellipse cx="8" cy="8" rx="5.5" ry="4.2" />),
-  shapeLine: stroke(<path d="M3 13L13 3" strokeWidth="1.8" />),
-  shapePolygon: solid(<path d="M8 2.2l5.2 3.8-2 6.1H4.8l-2-6.1z" />),
-  shapeCustom: solid(
-    <path d="M8 13.2C4.5 10.5 2.5 8.6 2.5 6.4 2.5 4.8 3.7 3.6 5.2 3.6c1 0 1.9.5 2.8 1.6.9-1.1 1.8-1.6 2.8-1.6 1.5 0 2.7 1.2 2.7 2.8 0 2.2-2 4.1-5.5 6.8z" />
-  ),
-  hand: stroke(
-    <>
-      <path d="M5.5 8V4.2a1 1 0 012 0V7m0-.3V3.6a1 1 0 012 0V7m0-.5V4.4a1 1 0 012 0V8" fill="none" />
-      <path d="M11.5 7.5V6a1 1 0 012 0v4.2c0 2-1.6 3.6-3.7 3.6H8.5c-1.2 0-2-.5-2.7-1.5L4 10c-.5-.8.4-1.7 1.2-1.2L6.5 9.7" fill="currentColor" stroke="currentColor" />
-    </>
-  ),
-  zoom: stroke(
-    <>
-      <circle cx="6.5" cy="6.5" r="4" />
-      <path d="M9.6 9.6L14 14" strokeWidth="1.8" />
-      <path d="M4.5 6.5h4M6.5 4.5v4" />
-    </>
-  ),
-  rotateView: stroke(
-    <>
-      <path d="M12 5a5 5 0 10.8 4" />
-      <path d="M12 2.5V5h-2.5" />
-    </>
-  ),
-  note: stroke(
-    <>
-      <path d="M3 3h10v7H7l-3 3v-3H3z" fill="currentColor" />
-      <path d="M5 5.5h6M5 7.5h4" stroke="#fff" />
-    </>
-  ),
-
-  // ---- Panel / chrome UI icons ----
-  eye: stroke(
-    <>
-      <path d="M1.5 8S4 4 8 4s6.5 4 6.5 4-2.5 4-6.5 4S1.5 8 1.5 8z" />
-      <circle cx="8" cy="8" r="1.8" fill="currentColor" />
-    </>
-  ),
-  lock: solid(
-    <>
-      <rect x="3.5" y="7" width="9" height="7" rx="1" />
-      <path d="M5 7V5a3 3 0 016 0v2h-1.5V5a1.5 1.5 0 00-3 0v2z" />
-    </>
-  ),
-  lockOpen: stroke(
-    <>
-      <rect x="3.5" y="7" width="9" height="7" rx="1" fill="currentColor" />
-      <path d="M5 7V5a3 3 0 015.8-1" />
-    </>
-  ),
-  layerRaster: stroke(
-    <>
-      <rect x="2" y="3" width="12" height="10" rx="1" />
-      <circle cx="5.5" cy="6" r="1.2" fill="currentColor" />
-      <path d="M2.5 12l3.5-4 2.5 2.5L11 7l2.5 3" />
-    </>
-  ),
-  layerVector: glyphsRefPen(),
-  layerAdjust: (
-    <g>
-      <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" strokeWidth="1.1" />
-      <path d="M8 2a6 6 0 000 12z" fill="currentColor" />
-    </g>
-  ),
-  layerText: solid(<path d="M3.5 3h9V5.4h-1.1V4.1H8.6v7.8H10V13H6v-1.1h1.4V4.1H4.6v1.3H3.5z" />),
-  layerGroup: solid(
-    <>
-      <path d="M2 4.5h4.5L7.8 6H14v7.5H2z" />
-      <path d="M2 4.5h4.5L7.8 6H14" fill="none" stroke="#fff" strokeWidth="0.5" opacity="0" />
-    </>
-  ),
-  layerFill: solid(<rect x="2.5" y="2.5" width="11" height="11" rx="1" />),
-  trash: stroke(
-    <>
-      <path d="M3.5 4.5h9M6 4.5V3h4v1.5M5 4.5l.6 9h4.8l.6-9" fill="none" />
-      <path d="M7 6.5v5M9 6.5v5" />
-    </>
-  ),
-  plus: stroke(<path d="M8 3v10M3 8h10" strokeWidth="1.6" />),
-  plusSquare: stroke(
-    <>
-      <rect x="2.5" y="2.5" width="11" height="11" rx="1" />
-      <path d="M8 5.5v5M5.5 8h5" />
-    </>
-  ),
-  newLayer: stroke(
-    <>
-      <path d="M3 5.5h7v7H3z" fill="currentColor" />
-      <path d="M6 3.5h7v7h-2" fill="none" />
-    </>
-  ),
-  swap: stroke(
-    <>
-      <path d="M4 4h6l-1.5-1.5M4 4l1.5 1.5" />
-      <path d="M12 11H6l1.5 1.5M12 11l-1.5-1.5" />
-    </>
-  ),
-  defaultColors: (
-    <g>
-      <rect x="3" y="3" width="7" height="7" fill="#fff" stroke="currentColor" strokeWidth="0.8" />
-      <rect x="6" y="6" width="7" height="7" fill="currentColor" stroke="currentColor" strokeWidth="0.8" />
-    </g>
-  ),
-  quickMaskOff: stroke(
-    <>
-      <rect x="1.5" y="3.5" width="13" height="9" rx="0.5" />
-      <circle cx="8" cy="8" r="2.5" fill="currentColor" />
-    </>
-  ),
-  quickMaskOn: stroke(
-    <>
-      <rect x="1.5" y="3.5" width="13" height="9" rx="0.5" fill="currentColor" />
-      <circle cx="8" cy="8" r="2.5" fill="#fff" />
-    </>
-  ),
-  screenStandard: stroke(
-    <>
-      <rect x="2" y="3" width="12" height="10" rx="1" />
-      <path d="M2 5.5h12" />
-    </>
-  ),
-  screenFullMenu: stroke(
-    <>
-      <rect x="1.5" y="3" width="13" height="10" />
-      <path d="M1.5 5.5h13" />
-      <rect x="3" y="7" width="6" height="4" fill="currentColor" />
-    </>
-  ),
-  screenFull: solid(<rect x="1.5" y="3" width="13" height="10" />),
-  chevronDown: stroke(<path d="M4 6l4 4 4-4" strokeWidth="1.5" />),
-  chevronRight: stroke(<path d="M6 4l4 4-4 4" strokeWidth="1.5" />),
-  check: stroke(<path d="M3 8.5l3 3 7-7.5" strokeWidth="1.6" />),
-  close: stroke(<path d="M4 4l8 8M12 4l-8 8" strokeWidth="1.4" />),
-  collapse: stroke(<path d="M3 6l5 5 5-5" strokeWidth="1.5" />),
-  colToggle: stroke(
-    <>
-      <path d="M4 4l3 4-3 4" strokeWidth="1.4" />
-      <path d="M8.5 4l3 4-3 4" strokeWidth="1.4" />
-    </>
-  ),
-
-  // ---- Vector tools ----
-  star: solid(<path d="M8 1.6l1.8 4.1 4.5.4-3.4 3 1 4.4L8 11.1 4.1 13.5l1-4.4-3.4-3 4.5-.4z" />),
-  triangle: solid(<path d="M8 2.5l5.5 11h-11z" />),
-  groupSelect: solid(
-    <>
-      <path d="M3 1.5l6 3.6-2.4.5 1.5 2.6-1.1.6L5.5 6.2 4 8z" />
-      <path d="M9 7.5l6 3.6-2.4.5 1.5 2.6-1.1.6-1.5-2.6L9.9 14z" />
-    </>
-  ),
-  curvature: stroke(<path d="M2 13c1-7 5-10 12-11" />),
-  smooth: stroke(<><path d="M2 12c3-1 5-6 7-6s2 5 5 4" /><circle cx="9" cy="6" r="0.8" fill="currentColor" /></>),
-  join: stroke(<><path d="M3 11a4 4 0 014-4" /><path d="M13 5a4 4 0 01-4 4" /><circle cx="7" cy="7" r="0.9" fill="currentColor" /><circle cx="9" cy="9" r="0.9" fill="currentColor" /></>),
-  shaper: stroke(<><rect x="3" y="4" width="8" height="8" rx="1" /><path d="M9 2l4 4-2 1" fill="currentColor" /></>),
-  lineSegment: stroke(<><path d="M3 13L13 3" strokeWidth="1.6" /><rect x="1.8" y="11.8" width="2.4" height="2.4" fill="currentColor" /><rect x="11.8" y="1.8" width="2.4" height="2.4" fill="currentColor" /></>),
-  arc: stroke(<><path d="M3 13A10 10 0 0113 3" /><rect x="1.8" y="11.8" width="2.4" height="2.4" fill="currentColor" /><rect x="11.8" y="1.8" width="2.4" height="2.4" fill="currentColor" /></>),
-  spiral: stroke(<path d="M8 8a1.5 1.5 0 11-1.5 1.5A3 3 0 1111 9 4.5 4.5 0 113 9" />),
-  gridTool: stroke(<><rect x="2.5" y="2.5" width="11" height="11" /><path d="M6 2.5v11M10 2.5v11M2.5 6h11M2.5 10h11" /></>),
-  polarGrid: stroke(<><circle cx="8" cy="8" r="6" /><circle cx="8" cy="8" r="3" /><path d="M8 2v12M2 8h12" /></>),
-  flare: stroke(<><circle cx="8" cy="8" r="2" fill="currentColor" /><path d="M8 1v3M8 12v3M1 8h3M12 8h3M3.5 3.5l2 2M10.5 10.5l2 2M12.5 3.5l-2 2M3.5 12.5l2-2" /></>),
-  paintbrushV: solid(<path d="M12.5 2.6c.7.5.7 1.4 0 2.2L8 9.5 6.5 8l4.3-5c.6-.7 1.2-.8 1.7-.4zM5.6 8.8L7.2 10.4c-.4 1.4-1.5 2.6-3.2 3.1-.7.2-1.5 0-2 .3.4-1 .5-2.2 1.1-3.2.5-.9 1.5-1.5 2.5-1.8z" />),
-  blobBrush: solid(<><path d="M11.5 2.6c.7.5.7 1.4 0 2.2L7.5 9.2 6 7.7l4-4.7c.6-.7 1-.8 1.5-.4z" /><circle cx="5" cy="11" r="2.6" /></>),
-  scissors: stroke(<><circle cx="4" cy="4" r="1.8" /><circle cx="4" cy="12" r="1.8" /><path d="M5.5 5L13 11M5.5 11L13 5" /></>),
-  knife: stroke(<><path d="M3 13l7-9 3 1-8 9z" fill="currentColor" /><path d="M3 13l1.5-1" /></>),
-  shapeBuilder: stroke(<><circle cx="6" cy="8" r="3.4" /><circle cx="10" cy="8" r="3.4" /><circle cx="8" cy="8" r="0.9" fill="currentColor" /></>),
-  livePaint: stroke(<><path d="M3 6.5l5-3.5 4.5 6.5-4.7 2.8z" fill="currentColor" /><path d="M2 9l1.5-2.5" /><circle cx="11" cy="12" r="1" fill="currentColor" /></>),
-  rotate: stroke(<><path d="M12.5 6A5 5 0 103 9" /><path d="M12.5 2.5V6H9" /></>),
-  reflect: stroke(<><path d="M8 2v12" strokeDasharray="2 1.5" /><path d="M6 5L3 8l3 3z" fill="currentColor" /><path d="M10 5l3 3-3 3z" fill="currentColor" /></>),
-  scaleTool: stroke(<><rect x="3" y="3" width="8" height="8" /><path d="M11 11l3 3M11 14h3v-3" fill="currentColor" /></>),
-  shear: stroke(<path d="M5 4h7l-3 8H2z" fill="currentColor" />),
-  freeTransform: stroke(<><rect x="3" y="3" width="10" height="10" /><rect x="2" y="2" width="2.4" height="2.4" fill="currentColor" /><rect x="11.6" y="2" width="2.4" height="2.4" fill="currentColor" /><rect x="2" y="11.6" width="2.4" height="2.4" fill="currentColor" /><rect x="11.6" y="11.6" width="2.4" height="2.4" fill="currentColor" /></>),
-  widthTool: stroke(<><path d="M3 8h10" /><path d="M5 5l-2 3 2 3M11 5l2 3-2 3" /></>),
-  symbol: stroke(<><rect x="2.5" y="2.5" width="5" height="5" /><circle cx="11" cy="5" r="2.6" /><path d="M5 9.5l2.6 4h-5.2z" fill="currentColor" /><rect x="9" y="9" width="5" height="5" /></>),
-
-  // ---- Photo / develop tools ----
-  aiSelect: stroke(<><path d="M5 4h6v8H5z" strokeDasharray="1.6 1.2" /><path d="M11 2.4l.5 1.5 1.5.5-1.5.5-.5 1.5-.5-1.5L9 4.9l1.5-.5z" fill="currentColor" /></>),
-  adjustBrush: solid(<><path d="M12.5 2.6c.7.5.7 1.4 0 2.2L8 9.5 6.5 8l4.3-5c.6-.7 1.2-.8 1.7-.4zM5.6 8.8L7.2 10.4c-.4 1.4-1.5 2.6-3.2 3.1-.7.2-1.5 0-2 .3.4-1 .5-2.2 1.1-3.2.5-.9 1.5-1.5 2.5-1.8z" /></>),
-  graduated: stroke(<><rect x="2.5" y="2.5" width="11" height="11" /><path d="M2.5 6h11M2.5 8.5h11M2.5 11h11" opacity="0.7" /></>),
-  radialFilter: stroke(<><ellipse cx="8" cy="8" rx="6" ry="4.2" strokeDasharray="2 1.4" /><circle cx="8" cy="8" r="1" fill="currentColor" /></>),
-  rangeMask: stroke(<><path d="M2 11l3-4 2 2 3-5 4 7z" fill="currentColor" /></>),
-  whiteBalance: stroke(<><path d="M11.5 2.2l2.3 2.3a1 1 0 010 1.4l-6.6 6.6-3.7-3.7L9.7 2.2a1 1 0 011.4 0z" /><path d="M8 7l-3 3" /></>),
-  targeted: stroke(<><circle cx="8" cy="8" r="5" /><path d="M8 3v3M8 10v3M3 8h3M10 8h3" /></>),
-  measure: stroke(<><path d="M2 6l8-3 4 8-8 3z" /><path d="M5 5l1 1.5M7 4l1.5 2M9 6l1 1.5M6 8l1.5 2" /></>),
-  count: solid(<><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" strokeWidth="1.1" /><path d="M7 5.5h1.6V11h-1V6.7l-1 .3z" /></>),
+export const ICONS: Record<string, string> = {
+  /* selection and navigation */
+  arrow: `f:${ARROW}`, arrowWhite: `o:${ARROW}`, arrowPlus: 'o:M3.6 2.2V14L6.6 11.2L8.6 15.6L10.6 14.7L8.7 10.4H12.8Z|b:M15 12.4V17.6M12.4 15H17.6',
+  move: 'f:M10 1.6L12.6 4.8H10.8V9.2H15.2V7.4L18.4 10L15.2 12.6V10.8H10.8V15.2H12.6L10 18.4L7.4 15.2H9.2V10.8H4.8V12.6L1.6 10L4.8 7.4V9.2H9.2V4.8H7.4Z',
+  artboard: 'M5.5 5.5H14.5V14.5H5.5Z|t:M5.5 1.6V4M14.5 1.6V4M5.5 16V18.4M14.5 16V18.4M1.6 5.5H4M1.6 14.5H4M16 5.5H18.4M16 14.5H18.4',
+  marqueeRect: 'd:M3 4.5H17V15.5H3Z', marqueeEllipse: 'd:M10 4.2C14.4 4.2 17.4 6.8 17.4 10C17.4 13.2 14.4 15.8 10 15.8C5.6 15.8 2.6 13.2 2.6 10C2.6 6.8 5.6 4.2 10 4.2Z',
+  marqueeRow: 'd:M1.8 10H18.2|t:M10 3V7M10 13V17M8.4 5.6L10 7.2L11.6 5.6M8.4 14.4L10 12.8L11.6 14.4', marqueeCol: 'd:M10 1.8V18.2|t:M3 10H7M13 10H17M5.6 8.4L7.2 10L5.6 11.6M14.4 8.4L12.8 10L14.4 11.6',
+  lasso: 'M5.6 12.6C3.2 11.8 2 10.2 2 8.4C2 5.2 5.4 2.9 10 2.9C14.6 2.9 18 5.2 18 8.4C18 11.6 14.6 13.8 10 13.8C8.8 13.8 7.8 13.7 6.8 13.4|M6.9 11.2A1.7 1.7 0 1 0 6.9 14.6A1.7 1.7 0 1 0 6.9 11.2Z|M6 14.4C6.4 16 5.6 17.2 3.8 17.8',
+  polyLasso: 'M6 12.4L2.6 7.6L8.2 2.8L17.4 5.2L14.6 12.6L8 13.4|M6.9 11.2A1.7 1.7 0 1 0 6.9 14.6A1.7 1.7 0 1 0 6.9 11.2Z|M6 14.4C6.4 16 5.6 17.2 3.8 17.8',
+  magLasso: 'M6 12.4L2.4 8L6.6 2.8L12 3.8|M6.9 11.2A1.7 1.7 0 1 0 6.9 14.6A1.7 1.7 0 1 0 6.9 11.2Z|M6 14.4C6.4 16 5.6 17.2 3.8 17.8|f:M10.4 8.6H12.8V11.6C12.8 13.2 15.4 13.2 15.4 11.6V8.6H17.8V11.8C17.8 16.2 10.4 16.2 10.4 11.8Z|k:M10.4 9.8H12.8M15.4 9.8H17.8',
+  selBrush: `d:M3 3.4H12.4V12.8H3Z|k:M7 17L16 7|f:M17.6 6.4C16 7 12.6 10 11.4 11.6L12.8 13C14.4 11.8 17.2 8.4 17.6 6.4Z|f:M10.8 12.2C9.4 12.3 9 13.4 8.9 14.5C8.7 15.6 8 16.3 7 16.6C9.2 17.4 12.1 16.8 12.2 13.6Z`,
+  objSel: 'd:M2.6 3H14.4V13H2.6Z|k:M9 6V18L18 14Z|f:M9.4 7.4V17.2L11.8 14.9L13.4 18.4L15.2 17.6L13.6 14.2H16.8Z', quickSel: 'd:M8.4 6A5.4 5.4 0 1 0 8.4 16.8A5.4 5.4 0 1 0 8.4 6Z|f:M17.8 1.8C16.2 2.4 12.4 6 11 7.8L12.6 9.4C14.4 8 17.6 3.8 17.8 1.8Z|f:M10.4 8.5C9 8.6 8.6 9.6 8.4 10.8C8.2 12 7.4 12.6 6.4 12.9C8.6 13.8 11.8 13.2 11.9 9.9Z',
+  wand: 'b:M8.6 8.6L16.8 16.8|M6.2 1.8V4.2M6.2 8.2V10.6M1.8 6.2H4.2M8.2 6.2H10.6M3.1 3.1L4.6 4.6M9.3 3.1L7.8 4.6M3.1 9.3L4.6 7.8',
+  crop: 'b:M5.6 1.8V14.4H18.2M1.8 5.6H14.4V18.2|t:M7.4 12.6L16.4 3.6', perspCrop: 'M6.2 5H13.8L16.4 15H3.6Z|t:M10 5V15M5 10H15|b:M4.2 1.8L5.4 5H2.4M15.8 1.8L14.6 5H17.6M1.8 15H5M15 15H18.2',
+  slice: 'o:M13.8 2.6L17.4 6.2L8.4 15.2L2.6 17.4L4.8 11.6Z|t:M4.8 11.6L8.4 15.2|t:M12 4.4L15.6 8', sliceSelect: 'o:M10.4 1.8L13.4 4.8L6.2 12L1.8 13.6L3.4 9.2Z|k:M9 7V18L18 14Z|f:M9.6 8V17.4L11.9 15.2L13.4 18.4L15.2 17.6L13.7 14.5H16.7Z', frame: 'M3 4H17V16H3Z|t:M3 4L17 16M17 4L3 16',
+  eyedropper: 'f:M12.4 5.2L14.4 3.2C15.6 2 17.2 2.2 17.6 2.8C18 3.4 18 4.6 16.8 5.6L14.8 7.6L15.8 8.6L14.4 10L10 5.6L11.4 4.2Z|o:M11 7.4L12.8 9.2L6.2 15.8L3.2 16.8L4.4 13.8Z|f:M3.4 15.8L4.2 16.6L2.8 18L2 17.2Z',
+  sampler: 'f:M11.4 4.6L13.2 2.8C14.2 1.8 15.6 2 16 2.6C16.4 3.2 16.4 4.2 15.4 5L13.6 6.8L14.5 7.7L13.2 9L9.2 5L10.5 3.7Z|o:M10.2 6.6L11.8 8.2L5.8 14.2L3 15.2L4 12.4Z|t:M15 12V18M12 15H18|t:M15 13A2 2 0 1 0 15 17A2 2 0 1 0 15 13Z',
+  ruler: 'o:M13.4 1.8L18.2 6.6L6.6 18.2L1.8 13.4Z|t:M11.4 3.8L13.2 5.6M9.4 5.8L10.6 7M7.4 7.8L9.2 9.6M5.4 9.8L6.6 11M3.4 11.8L5.2 13.6', note: 'o:M3 3.4H17V12.4L12.6 16.6H3Z|t:M17 12.4H12.6V16.6|t:M5.6 6.6H14.4M5.6 9.2H14.4M5.6 11.8H10',
+  count: 'f:M4.2 5.4L6.6 3.6H7.8V12H6V5.8L4.8 6.6Z|f:M9.4 6.8C9.4 4.8 10.6 3.5 12.6 3.5C14.6 3.5 15.7 4.6 15.7 6.2C15.7 8.4 13.4 9.4 12 10.5H15.8V12H9.4V10.6C11 9.2 13.9 7.8 13.9 6.3C13.9 5.5 13.4 5 12.5 5C11.6 5 11.1 5.6 11.1 6.8Z|t:M3.6 15.4H16.4',
+  hand: `o:${HAND}`, grab: 'o:M6.2 10.4V8C6.2 6.8 8 6.8 8 8V7.2C8 6 9.9 6 9.9 7.2V7.2C9.9 6 11.8 6 11.8 7.2V8C11.8 6.8 13.6 6.8 13.6 8V12.2C13.6 15.4 12 17.4 9.4 17.4C7.4 17.4 6.4 16.6 5.4 15L4 12.6C3.4 11.4 4.6 10.2 6.2 11.2Z|t:M8 8V10M9.9 7.4V10M11.8 8V10',
+  rotateView: 'M15.8 6.4A7 7 0 1 0 17 10|f:M17.6 2.6V8.2H12Z|f:M10 8.6A1.4 1.4 0 1 0 10 11.4A1.4 1.4 0 1 0 10 8.6Z', zoom: LENS, zoomIn: `${LENS}|M8.2 5.8V10.6M5.8 8.2H10.6`, zoomOut: `${LENS}|M5.8 8.2H10.6`,
+  /* retouch */
+  heal: `o:${BANDAGE}|t:M9.2 6.6L13.4 10.8M6.6 9.2L10.8 13.4|f:M9.4 9.4H10.6V10.6H9.4ZM8 9.6H8.9V10.5H8ZM11.1 9.6H12V10.5H11.1ZM9.6 8H10.5V8.9H9.6ZM9.6 11.1H10.5V12H9.6Z`,
+  spotHeal: `o:M13.4 5.4A2.5 2.5 0 0 1 17 9L9 17A2.5 2.5 0 0 1 5.4 13.4Z|t:M10.4 8.4L14 12M8.4 10.4L12 14|d:M6.6 2A4.4 4.4 0 0 0 2.2 6.6A4.4 4.4 0 0 0 4.4 10.4`, remove: 'o:M13 5.8A2.4 2.4 0 0 1 16.4 9.2L8.8 16.8A2.4 2.4 0 0 1 5.4 13.4Z|t:M10.2 8.6L13.6 12M8.2 10.6L11.6 14|f:M4.6 1.4L5.5 3.9L8 4.8L5.5 5.7L4.6 8.2L3.7 5.7L1.2 4.8L3.7 3.9Z',
+  patch: 'o:M3.4 5.4C5.4 5.6 7 4.8 8 3.4C9.6 4.8 12 5.2 14.2 4.2C14.2 6.4 15.2 8 17 8.8C15.6 10.4 15.4 12.6 16.4 14.8C14 14.6 12 15.4 10.8 17C9.4 15.4 7.2 14.8 4.8 15.6C5 13.4 4.4 11.6 2.8 10.4C4.2 9 4.4 7.2 3.4 5.4Z|t:M7.4 7.4L12.6 12.6M12.6 7.4L7.4 12.6', contentMove: 'd:M2.6 3H9.4V9.8H2.6Z|o:M10.6 10.2H17.4V17H10.6Z|f:M8 13.6L4.4 13.6L4.4 11.6L1.8 14.6L4.4 17.6V15.6H8Z', redEye: `o:${EYE}|f:M10 6.9A3.1 3.1 0 1 0 10 13.1A3.1 3.1 0 1 0 10 6.9Z|k:M10 1.8V6M10 14V18.2|t:M10 1.6V5M10 15V18.4M8 10H12M10 8V12`,
+  /* paint */
+  brush: `f:${BRUSH}|f:${TUFT}`, pencil: `o:${PENCIL}|t:M12.6 4.6L15.4 7.4M4.2 13L7 15.8|f:M3.4 15.4L4.6 16.6L2.8 17.2Z`, colorReplace: `f:M15.6 2.4C14.2 2.9 10.4 6.4 9 8.2L10.6 9.8C12.4 8.4 15.4 4.2 15.6 2.4Z|f:M8.3 8.9C6.8 9 6.4 10.2 6.2 11.4C6 12.6 5.2 13.3 4 13.6C6.4 14.5 9.6 13.9 9.8 10.4Z|M12 15.8A3 3 0 0 0 17.6 14.4M17.4 11.6A3 3 0 0 0 11.8 13|f:M11 16.8L11.2 14.2L13.6 15.4ZM18.4 10.6L18.2 13.2L15.8 12Z`,
+  mixer: `f:M17.4 1.8C15.8 2.4 12 6 10.6 7.8L12.2 9.4C14 8 17.2 3.8 17.4 1.8Z|f:M9.9 8.5C8.5 8.6 8 9.8 7.8 11C7.6 12.2 6.8 12.9 5.6 13.2C8 14.1 11.2 13.5 11.4 10Z|g:M4.2 11.6C5.4 13.4 6.4 14.6 6.4 16A2.2 2.2 0 0 1 2 16C2 14.6 3 13.4 4.2 11.6Z|t:M4.2 11.6C5.4 13.4 6.4 14.6 6.4 16A2.2 2.2 0 0 1 2 16C2 14.6 3 13.4 4.2 11.6Z`,
+  adjBrush: `f:M16.9 2C15.4 2.6 11.6 6 10.2 7.8L11.8 9.4C13.6 8 16.7 3.9 16.9 2Z|f:M9.5 8.5C8.1 8.6 7.6 9.8 7.4 11C7.2 12.2 6.4 12.9 5.2 13.2C7.6 14.1 10.8 13.5 11 10Z|M14.4 11.4A3.2 3.2 0 1 0 14.4 17.8A3.2 3.2 0 1 0 14.4 11.4Z|f:M14.4 11.4A3.2 3.2 0 0 1 14.4 17.8Z`,
+  stamp: `o:${STAMP}|b:M4.2 16.4H15.8`, patternStamp: `o:M6.4 4.2A2 2 0 1 1 10.4 4.2C10.4 5.8 9.6 6.4 9.6 8C9.6 9 10 9.4 11.2 9.4H12.8V12H4V9.4H5.6C6.8 9.4 7.2 9 7.2 8C7.2 6.4 6.4 5.8 6.4 4.2Z|M3.6 14.2H13.2|f:M12 13H14V15H12ZM16 13H18V15H16ZM14 15H16V17H14ZM12 17H14V18.4H12ZM16 17H18V18.4H16Z`,
+  historyBrush: `f:M17.2 2.2C15.8 2.8 12.2 6 10.8 7.8L12.4 9.4C14.2 8 17 4 17.2 2.2Z|f:M10.1 8.5C8.7 8.6 8.2 9.8 8 11C7.8 12.2 7 12.9 5.8 13.2C8.2 14.1 11.4 13.5 11.6 10Z|M9.4 3.2A5.6 5.6 0 0 0 3.2 8.6|f:M1 7.4H5.6L3.2 10.8Z|M13 16.6A7 7 0 0 0 16.4 11.6`, artHistory: `f:M17.2 2.2C15.8 2.8 12.2 6 10.8 7.8L12.4 9.4C14.2 8 17 4 17.2 2.2Z|f:M10.1 8.5C8.7 8.6 8.2 9.8 8 11C7.8 12.2 7 12.9 5.8 13.2C8.2 14.1 11.4 13.5 11.6 10Z|M4.8 8.4C2.6 7.6 2.8 4.2 5.2 4.2C7 4.2 7.2 6.6 5.6 6.6|M12.4 15.4C12.8 17.6 16.2 17.4 16.2 15C16.2 13.4 14 13.2 14 14.8`,
+  eraser: `o:${ERASER}|f:M10.6 4.2L16.6 9.4L13.8 12.5L7.6 7.4Z|M3 17.4H17`, bgEraser: 'o:M11.2 3.4L16.8 8.2L11.4 14.2H7.4L4.4 11.4Z|f:M11.2 3.4L16.8 8.2L14.2 11.1L8.4 6.4Z|f:M2 12.6V18L3.7 16.4L4.8 18.6L6.2 18L5.2 15.8H7.4Z', magicEraser: 'o:M11.8 5.2L17.2 9.8L12.2 15.6H8L5 12.8Z|f:M11.8 5.2L17.2 9.8L14.6 12.8L9 8.2Z|M4.4 1.8V3.6M4.4 6.8V8.6M1.2 5.2H3M6.2 5.2H8M2.2 3L3.2 4M6.6 3L5.6 4|M4 17.8H17',
+  gradient: 'o:M2.6 5H17.4V15H2.6Z|f:M3 5.4H5.4V14.6H3Z|g:M5.4 5.4H7.8V14.6H5.4ZM5.4 5.4H7.8V14.6H5.4Z|g:M7.8 5.4H10.4V14.6H7.8Z|g:M5.4 5.4H6.6V14.6H5.4Z', paintBucket: `o:${BUCKET}|g:M4 10.8H14.8L9 16.2C7.8 17.2 6.6 17 5.8 16.2L3 13.4C2.4 12.8 2.4 11.8 4 10.8Z|M8.8 3.4L6.6 1.6|f:M16.6 11.4C17.8 13 18.6 14.2 18.6 15.4A1.9 1.9 0 0 1 14.8 15.4C14.8 14.2 15.4 13 16.6 11.4Z`,
+  blur: `o:${DROP}|g:M10 7C11.4 9 12.8 10.4 12.8 12.4A2.8 2.8 0 0 1 7.2 12.4C7.2 10.4 8.6 9 10 7Z`, sharpen: 'o:M10 2.4L15.6 16.6H4.4Z|g:M10 2.4L10 16.6H15.6Z', smudge: 'o:M8.4 3.6C9.4 2.8 10.6 3.6 10.4 4.8L9.6 9.4L13.6 10C15.6 10.4 16.2 11.8 15.6 13.6L14.6 17.2H7.8L5.2 12.4C4.8 11.4 5.6 10.8 6.6 11.4L7.4 12L7.6 5Z|t:M2.6 5.6C3.6 4.4 4.8 4.4 5.8 5.2M2.4 8.4C3.4 7.4 4.4 7.4 5.4 8',
+  dodge: 'o:M7.8 3A4.6 4.6 0 1 0 7.8 12.2A4.6 4.6 0 1 0 7.8 3Z|b:M11.2 11L16.8 16.8', burn: 'o:M6 8.8C6 5.8 8 3.4 10.4 3.4C12 3.4 12.6 4.6 13.4 5.6L15.4 6.4C16.4 7 16.2 8.4 15 8.4H12.4L12.2 11.2C12.2 13.6 13.2 15 13.2 16.8H6.4C6.4 14.4 6 12.4 6 8.8Z|t:M9 6.4C8.2 7.2 8 8.4 8.2 9.6', sponge: 'o:M3.4 8.4C4.6 5.6 8.4 4.8 11.4 5C14.8 5.2 17 7 16.8 10C16.6 13.4 13.8 15.6 9.8 15.4C5.6 15.2 2.2 12.2 3.4 8.4Z|f:M6.4 8.4H8V10H6.4ZM10 7.2H11.4V8.6H10ZM12.8 9.6H14.4V11.2H12.8ZM8.8 11.4H10.4V13H8.8ZM5.8 11.6H7V12.8H5.8Z',
+  /* pen and paths */
+  pen: NIB2, freePen: `o:M5 2.4L9.4 3.6C12.2 4.4 14 6.2 14.6 9.2L16.6 11.2L13.8 14L11.8 12C8.8 11.4 7 9.6 6.2 6.8Z|t:M5 2.4L10 7.4|M2.2 12.4C3.4 10.4 5.4 11 5.2 13C5 15 6.6 15.8 7.8 14.6C9 13.4 10.4 14.6 10 16.4C9.8 17.6 11.4 18.2 12.4 17`,
+  caPen: `o:M4 2.4L8.4 3.6C11.2 4.4 13 6.2 13.6 9.2L15.6 11.2L12.8 14L10.8 12C7.8 11.4 6 9.6 5.2 6.8Z|t:M4 2.4L9 7.4|f:M4.2 11.4L5.1 13.7L7.4 14.6L5.1 15.5L4.2 17.8L3.3 15.5L1 14.6L3.3 13.7Z`, curvePen: `o:M7 1.8L11.4 3C14.2 3.8 16 5.6 16.6 8.6L18.4 10.4L15.8 13L13.8 11.4C10.8 10.8 9 9 8.2 6.2Z|t:M7 1.8L12 6.8|M2 17.6C3 12 7.6 9.8 9.4 13.6C10.6 16.2 12.6 17.6 15 16.6`,
+  penAdd: `${NIB2}|b:M15 1.8V7M12.4 4.4H17.6`, penDel: `${NIB2}|b:M12.4 4.4H17.6`, penClose: `${NIB2}|M15 2.2A2.2 2.2 0 1 0 15 6.6A2.2 2.2 0 1 0 15 2.2Z`, penConvert: 'M4 13.6L10 4.4L16 13.6', type: `f:${TEE}`, typeV: 'f:M2.6 3H11.4V5.8H10.4C10.2 4.6 9.8 4.4 8.8 4.4H8V13.2C8 14 8.2 14.2 9.2 14.3V15H4.8V14.3C5.8 14.2 6 14 6 13.2V4.4H5.2C4.2 4.4 3.8 4.6 3.6 5.8H2.6Z|M15.4 3V15.4|f:M12.8 14H18L15.4 17.6Z', typeMask: `d:${TEE}`, typeMaskV: 'd:M2.6 3H11.4V5.8H10.4C10.2 4.6 9.8 4.4 8.8 4.4H8V13.2C8 14 8.2 14.2 9.2 14.3V15H4.8V14.3C5.8 14.2 6 14 6 13.2V4.4H5.2C4.2 4.4 3.8 4.6 3.6 5.8H2.6Z|M15.4 3V15.4|f:M12.8 14H18L15.4 17.6Z',
+  typeArea: 'd:M2.4 3H17.6V17H2.4Z|f:M5.4 5.4H14.6V8H13.8C13.6 7 13.2 6.8 12 6.8H10.8V13C10.8 13.8 11 14 12.2 14.1V14.8H7.8V14.1C9 14 9.2 13.8 9.2 13V6.8H8C6.8 6.8 6.4 7 6.2 8H5.4Z', typePath: 'M2 15.8C5 18.6 9 11.4 18 14.6|f:M6.6 2.4H14.8L15 5H14.2C14 4 13.6 3.8 12.4 3.8H11.4L10.6 9.6C10.5 10.4 10.7 10.6 11.8 10.7V11.4H7.4V10.7C8.6 10.6 8.8 10.4 8.9 9.6L9.7 3.8H8.8C7.6 3.8 7.2 4 7 5H6.2Z', touchType: `d:M3 2.6H13V12.8H3Z|f:M4.6 4.2H11.4V6.2H10.7C10.6 5.4 10.2 5.2 9.4 5.2H8.7V9.8C8.7 10.4 8.9 10.6 9.6 10.7V11.3H6.4V10.7C7.1 10.6 7.3 10.4 7.3 9.8V5.2H6.6C5.8 5.2 5.4 5.4 5.3 6.2H4.6Z|k:M10 9V18L18 15Z|f:M11 9.6V18L13 16.1L14.3 18.8L15.9 18.1L14.6 15.4H17.4Z`,
+  shapeRect: 'o:M3 5H17V15H3Z|g:M3 5H17V15H3Z', shapeRound: 'o:M6 4.6H14A3 3 0 0 1 17 7.6V12.4A3 3 0 0 1 14 15.4H6A3 3 0 0 1 3 12.4V7.6A3 3 0 0 1 6 4.6Z|g:M6 4.6H14A3 3 0 0 1 17 7.6V12.4A3 3 0 0 1 14 15.4H6A3 3 0 0 1 3 12.4V7.6A3 3 0 0 1 6 4.6Z', shapeEllipse: 'o:M10 4.2C14 4.2 17.2 6.8 17.2 10C17.2 13.2 14 15.8 10 15.8C6 15.8 2.8 13.2 2.8 10C2.8 6.8 6 4.2 10 4.2Z|g:M10 4.2C14 4.2 17.2 6.8 17.2 10C17.2 13.2 14 15.8 10 15.8C6 15.8 2.8 13.2 2.8 10C2.8 6.8 6 4.2 10 4.2Z', shapeTriangle: 'o:M10 3.4L17.4 16H2.6Z|g:M10 3.4L17.4 16H2.6Z', shapePolygon: 'o:M10 2.8L16.4 6.4V13.6L10 17.2L3.6 13.6V6.4Z|g:M10 2.8L16.4 6.4V13.6L10 17.2L3.6 13.6V6.4Z', shapeStar: `o:${STAR}|g:${STAR}`, shapeLine: 'b:M3.4 16.6L16.6 3.4', shapeCustom: 'f:M10 2.4C11.6 4.8 13.8 3.4 15.6 4.4C16.6 6.2 15.2 8.4 17.6 10C15.2 11.6 16.6 13.8 15.6 15.6C13.8 16.6 11.6 15.2 10 17.6C8.4 15.2 6.2 16.6 4.4 15.6C3.4 13.8 4.8 11.6 2.4 10C4.8 8.4 3.4 6.2 4.4 4.4C6.2 3.4 8.4 4.8 10 2.4Z',
+  arc: 'M3.4 16.6C3.4 8.6 8.6 3.4 16.6 3.4', spiral: 'M10.4 10.2C10.4 9 12.2 9.2 12.2 10.8C12.2 12.8 8.4 13 8.2 10.2C8 7.2 13 6.4 14.4 9.8C16 14 9.8 16.6 6.4 13.4C2.6 9.8 6.4 3.2 12.4 4', gridRect: 'M2.8 4H17.2V16H2.8Z|t:M7.6 4V16M12.4 4V16M2.8 8H17.2M2.8 12H17.2', gridPolar: `${BALL}|t:M10 6.4A3.6 3.6 0 1 0 10 13.6A3.6 3.6 0 1 0 10 6.4ZM10 3V17M3 10H17M5 5L15 15M15 5L5 15`, flare: `M9 5.4A3.6 3.6 0 1 0 9 12.6A3.6 3.6 0 1 0 9 5.4Z|f:M9 7.4A1.6 1.6 0 1 0 9 10.6A1.6 1.6 0 1 0 9 7.4Z|t:M9 1.6V4.2M9 13.8V16.4M1.6 9H4.2M13.8 9H16.4M3.8 3.8L5.6 5.6M14.2 3.8L12.4 5.6M3.8 14.2L5.6 12.4|t:M14.8 13.6A1.4 1.4 0 1 0 14.8 16.4A1.4 1.4 0 1 0 14.8 13.6Z|t:M12 11.6L17.8 17.4`,
+  /* vector drawing */
+  paintbrush: `f:M17.4 2C15.8 2.6 11.8 6.2 10.4 8L12 9.6C13.8 8.2 17.2 4 17.4 2Z|f:M9.7 8.7C8.3 8.8 7.8 10 7.6 11.2C7.4 12.4 6.6 13.1 5.4 13.4C7.8 14.3 11 13.7 11.2 10.2Z|M2 14.8C3 17.4 6 17.8 9 16.6C12 15.4 14.6 15 17.6 16.4`, blob: `f:M17.4 2C15.8 2.6 11.8 6.2 10.4 8L12 9.6C13.8 8.2 17.2 4 17.4 2Z|f:M9.7 8.7C8.3 8.8 7.8 10 7.6 11.2C7.4 12.4 6.6 13.1 5.4 13.4C7.8 14.3 11 13.7 11.2 10.2Z|o:M2 15.6C2 13.8 4.4 13.8 6.6 14.6C9.4 15.6 12 13.4 15 13.4C18 13.4 18.4 17.4 14.6 17.4H4C2.8 17.4 2 16.8 2 15.6Z`,
+  shaper: 'o:M13.8 2L17 5.2L9 13.2L5.2 14.4L6.4 10.6Z|t:M12.2 3.8L15.4 7|t:M2.6 5H8M2.6 5V17.4H15V12', smooth: `o:M14.6 2.2L17.4 5L8.4 14L4.8 15.2L6 11.6Z|t:M13 4L15.8 6.8|M2 17.6C4.6 14.8 7.2 19.4 9.8 17.4C12.2 15.6 14.6 17.4 17.8 16.6`, pathEraser: 'o:M14.6 2.2L17.4 5L8.4 14L4.8 15.2L6 11.6Z|f:M4.8 15.2L6 11.6L8.4 14Z|t:M13 4L15.8 6.8|d:M2 17.6H18', join: 'M2 13C4 9.6 6.4 9 9 10.2M11 10.2C13.6 11.4 16 10.8 18 7.4|f:M9 8.4H11V12H9Z|t:M10 3V6M10 14V17M6.6 4.4L7.8 6.8M13.4 4.4L12.2 6.8',
+  scissors: 'M5.4 12.6A2.4 2.4 0 1 0 5.4 17.4A2.4 2.4 0 1 0 5.4 12.6ZM14.6 12.6A2.4 2.4 0 1 0 14.6 17.4A2.4 2.4 0 1 0 14.6 12.6Z|b:M6.6 13L13 2.6M13.4 13L7 2.6', knife: 'o:M17.6 2.4L15.4 9.6L6.6 14.6L4.8 12.8Z|b:M5.6 13.8L2.4 17.2', rotate: 'M4.6 5.4A7 7 0 1 1 3 10|f:M1.8 2.6L7.6 3.4L3.6 8Z|f:M10 8.8A1.2 1.2 0 1 0 10 11.2A1.2 1.2 0 1 0 10 8.8Z', reflect: 'd:M10 1.8V18.2|o:M8 4.6V15.4H2.4Z|f:M12 4.6V15.4H17.6Z', scale: 'M2.8 9.6H10.4V17.2H2.8Z|d:M2.8 9.6V2.8H17.2V17.2H10.4|M11.6 8.4L15 5|f:M16 4L15.8 7.6L12.4 4.2Z',
+  shear: 'M2.4 16.4L6.6 7.6H17.6L13.4 16.4Z|f:M13.4 1.8L17.4 4L13.4 6.2Z|M5.4 4H14', reshape: 'M2.4 15.6C6 4.6 14 4.6 17.6 15.6|f:M8.4 5.6H11.6V8.8H8.4Z|f:M10 .8L12 3.6H8ZM10 13.8L12 11H8Z', width: 'M2 10C5 5 8 4.4 10 4.4C12 4.4 15 5 18 10C15 15 12 15.6 10 15.6C8 15.6 5 15 2 10Z|t:M2 10H18M10 4.4V15.6|f:M8.8 3.2H11.2V5.6H8.8ZM8.8 14.4H11.2V16.8H8.8Z', warp: 'M2.4 5C6 3.4 8 6.6 10 5C12 3.4 14 6.6 17.6 5V15C14 16.6 12 13.4 10 15C8 16.6 6 13.4 2.4 15Z|t:M10 5V15M2.4 10C6 8.4 8 11.6 10 10C12 8.4 14 11.6 17.6 10',
+  twirl: 'M10 10C10 8.6 12.4 8.6 12.4 10.8C12.4 13.4 8 13.6 7.4 10.4C6.6 6.4 12.6 4.8 15 8.4C17.8 12.8 12.6 18 7 16.2|f:M5 13.8L5.4 18.6L9.2 16Z', pucker: 'M3 3C5.4 7.4 5.4 12.6 3 17M17 3C14.6 7.4 14.6 12.6 17 17M3 3C7.4 5.4 12.6 5.4 17 3M3 17C7.4 14.6 12.6 14.6 17 17|f:M10 8.6L11.4 10L10 11.4L8.6 10Z', bloat: 'M5 5C8 2.4 12 2.4 15 5C17.6 8 17.6 12 15 15C12 17.6 8 17.6 5 15C2.4 12 2.4 8 5 5Z|t:M10 7V4.8M10 13V15.2M7 10H4.8M13 10H15.2|f:M10 8.6L11.4 10L10 11.4L8.6 10Z', scallop: 'M2.4 14.6C4 14.6 5 11 5 8C5 11 6.4 14.6 8 14.6C9.4 14.6 10 11 10 5.4C10 11 10.6 14.6 12 14.6C13.6 14.6 15 11 15 8C15 11 16 14.6 17.6 14.6', crystallize: 'M2.4 15L5 8.2L6.8 12.6L10 3.4L13.2 12.6L15 8.2L17.6 15|t:M2.4 15H17.6', wrinkle: 'M2 7C4 4.4 5 9.6 7 7C9 4.4 10 9.6 12 7C14 4.4 15 9.6 18 6.6M2 13.6C4 11 5 16.2 7 13.6C9 11 10 16.2 12 13.6C14 11 15 16.2 18 13.2',
+  freeTransform: 'd:M4 4H16V16H4Z|f:M2.6 2.6H5.4V5.4H2.6ZM14.6 2.6H17.4V5.4H14.6ZM2.6 14.6H5.4V17.4H2.6ZM14.6 14.6H17.4V17.4H14.6ZM8.6 2.6H11.4V5.4H8.6ZM8.6 14.6H11.4V17.4H8.6ZM2.6 8.6H5.4V11.4H2.6ZM14.6 8.6H17.4V11.4H14.6Z', puppet: 'o:M9 2.6C10.6 2 12 3.2 11.6 5L11 7.4L16 6.4L16.6 8.4L11.8 10.6L14.4 16.4L12.2 17.4L9.2 12.8L6 17L4.2 15.8L6.6 10.4L2.6 8.8L3.4 6.8L7.8 7.4L7.4 5C7.2 4 7.8 3 9 2.6Z|f:M9.4 8.2A1.2 1.2 0 1 0 9.4 10.6A1.2 1.2 0 1 0 9.4 8.2Z',
+  shapeBuilder: 'M8 3.2A4.8 4.8 0 1 0 8 12.8A4.8 4.8 0 1 0 8 3.2Z|M12.4 6.4A4.8 4.8 0 0 1 9.6 15.4|g:M8 3.2A4.8 4.8 0 1 0 8 12.8A4.8 4.8 0 1 0 8 3.2Z|k:M11 9V18L18 15Z|f:M11.6 9.4V18L13.6 16.1L14.9 18.8L16.5 18.1L15.2 15.4H18Z', livePaint: `o:M7.8 5L13.8 11L8.2 16.4C7.2 17.2 6.2 17 5.4 16.4L2.8 13.8C2.2 13 2.2 12.2 2.8 11.4Z|g:M3.6 11.8H13.2L8.2 16.4C7.2 17.2 6.2 17 5.4 16.4L2.8 13.8Z|f:M15 12.4C16.2 14 16.8 15 16.8 16A1.8 1.8 0 0 1 13.2 16C13.2 15 13.8 14 15 12.4Z|t:M14 1.8V6.2M11.8 4H16.2M12.6 2.6L15.4 5.4M15.4 2.6L12.6 5.4`, livePaintSel: 'M2.6 3H12.6V13H2.6Z|t:M7.6 3V13M2.6 8H12.6|g:M7.6 3H12.6V8H7.6Z|k:M10 9V18L18 15Z|f:M11 9.4V18L13 16.1L14.3 18.8L15.9 18.1L14.6 15.4H17.4Z',
+  persp: 'M10 2.6V17.4M10 2.6L2.4 6V13.6L10 17.4L17.6 13.6V6Z|t:M7.4 3.8V16M4.9 4.9V14.9M12.6 3.8V16M15.1 4.9V14.9M2.4 9.8L10 10L17.6 9.8', perspSel: 'M8 2.4V12.4M8 2.4L2.2 5V10.4L8 12.4L13.8 10.4V5Z|t:M5.1 3.7V11.4M10.9 3.7V11.4|k:M10 9V18L18 15Z|f:M11 9.4V18L13 16.1L14.3 18.8L15.9 18.1L14.6 15.4H17.4Z', mesh: 'M3 4.4C7 2.6 13 6 17 4V15.8C13 17.6 7 14.2 3 16Z|t:M3 10.2C7 8.4 13 11.8 17 9.8M7.4 4.2C8.6 8 6.4 11.6 7.6 15M12.4 4.6C13.6 8.4 11.4 12 12.6 16.4|f:M6.6 8.4H8.8V10.6H6.6ZM11.4 9.6H13.6V11.8H11.4Z', measure: 'o:M13.4 1.8L18.2 6.6L6.6 18.2L1.8 13.4Z|t:M11.4 3.8L13.2 5.6M9.4 5.8L10.6 7M7.4 7.8L9.2 9.6M5.4 9.8L6.6 11M3.4 11.8L5.2 13.6', blend: 'M2.4 2.8H8.4V8.8H2.4Z|t:M5.2 5.8H11V11.6A3 3 0 0 1 5.2 11.6Z|f:M13.6 9.8A4 4 0 1 0 13.6 17.8A4 4 0 1 0 13.6 9.8Z',
+  symSpray: `o:${CAN}|t:M4.8 2.6H3M4.8 4.6H2.4M4.8 6.6H3|f:M14.6 2.4L15.2 3.8L16.6 4.4L15.2 5L14.6 6.4L14 5L12.6 4.4L14 3.8Z`, symShift: `o:M4 7.4H10V17H4Z|f:M5.6 4.4H8.4V7.4H5.6Z|f:M5.8 2.8H8.2V4H5.8Z|M12 11H17|f:M15.4 8.6L18.4 11L15.4 13.4Z`, symScrunch: `o:M4 7.4H10V17H4Z|f:M5.6 4.4H8.4V7.4H5.6Z|f:M5.8 2.8H8.2V4H5.8Z|f:M14.8 10L12.6 7.4H17ZM14.8 11.6L12.6 14.2H17Z`, symSize: `o:M4 7.4H10V17H4Z|f:M5.6 4.4H8.4V7.4H5.6Z|f:M5.8 2.8H8.2V4H5.8Z|M12 6.4H18V12.4H12Z|f:M12 10.4H14V12.4H12Z`, symSpin: `o:M4 7.4H10V17H4Z|f:M5.6 4.4H8.4V7.4H5.6Z|f:M5.8 2.8H8.2V4H5.8Z|M17.6 8.6A2.8 2.8 0 1 0 17.8 11.4|f:M18.6 6.2V9.8H15Z`, symStain: `o:M4 7.4H10V17H4Z|f:M5.6 4.4H8.4V7.4H5.6Z|f:M5.8 2.8H8.2V4H5.8Z|f:M15 7C16.6 9.4 17.8 10.6 17.8 12.2A2.8 2.8 0 0 1 12.2 12.2C12.2 10.6 13.4 9.4 15 7Z`, symScreen: `o:M4 7.4H10V17H4Z|f:M5.6 4.4H8.4V7.4H5.6Z|f:M5.8 2.8H8.2V4H5.8Z|g:M12.4 6.6H18V12.2H12.4Z|d:M12.4 6.6H18V12.2H12.4Z`, symStyle: `o:M4 7.4H10V17H4Z|f:M5.6 4.4H8.4V7.4H5.6Z|f:M5.8 2.8H8.2V4H5.8Z|f:M15 5.8L16.2 8.6L19 9.8L16.2 11L15 13.8L13.8 11L11 9.8L13.8 8.6Z`,
+  graphColumn: 'M2.6 2.8V17.2H17.4|f:M5 9.6H7.4V16H5ZM9 5H11.4V16H9ZM13 11.6H15.4V16H13Z', graphStackedColumn: 'M2.6 2.8V17.2H17.4|f:M5 11.6H7.4V16H5ZM9 9.4H11.4V16H9ZM13 12.6H15.4V16H13Z|o:M5 8.4H7.4V11.6H5ZM9 4.6H11.4V9.4H9ZM13 9H15.4V12.6H13Z', graphBar: 'M2.6 2.8V17.2H17.4|f:M4 4.4H11V6.8H4ZM4 8.4H15.4V10.8H4ZM4 12.4H8.6V14.8H4Z', graphStackedBar: 'M2.6 2.8V17.2H17.4|f:M4 4.4H8V6.8H4ZM4 8.4H10V10.8H4ZM4 12.4H6.6V14.8H4Z|o:M8 4.4H12V6.8H8ZM10 8.4H16V10.8H10ZM6.6 12.4H10V14.8H6.6Z', graphLine: 'M2.6 2.8V17.2H17.4|M4.6 13L8.2 7.6L11.8 10.6L16.4 4.6|f:M7.2 6.6H9.2V8.6H7.2ZM10.8 9.6H12.8V11.6H10.8Z', graphArea: 'M2.6 2.8V17.2H17.4|f:M4 16V11.4L8.2 7L11.8 10L16.4 5V16Z', graphScatter: 'M2.6 2.8V17.2H17.4|f:M5 12H7V14H5ZM7.6 8H9.6V10H7.6ZM10.6 10.8H12.6V12.8H10.6ZM12.6 5H14.6V7H12.6ZM14.6 8.4H16.6V10.4H14.6Z', graphPie: 'M9.4 3.6A7 7 0 1 0 16.4 10.6H9.4Z|f:M11.4 2A6.6 6.6 0 0 1 18 8.6H11.4Z', graphRadar: 'M10 2.4L17.4 7.8L14.6 16.4H5.4L2.6 7.8Z|f:M10 6L14 8.8L12 13.6H7.6L6 9Z',
+  dimension: 'M3 4V16M17 4V16|M5 10H15|f:M3.6 10L7 7.8V12.2ZM16.4 10L13 7.8V12.2Z', printTile: 'M3.4 3.4H16.6V16.6H3.4Z|d:M10 3.4V16.6M3.4 10H16.6',
+  /* photo */
+  edit: 'M2.6 5H17.4M2.6 10H17.4M2.6 15H17.4|f:M5 3H8V7H5ZM12 8H15V12H12ZM7 13H10V17H7Z', masks: `${BALL}|d:M10 6A4 4 0 1 0 10 14A4 4 0 1 0 10 6Z`, maskSubject: 'f:M10 3.2A3.2 3.2 0 1 0 10 9.6A3.2 3.2 0 1 0 10 3.2ZM3.8 17C4 12.8 6.4 10.8 10 10.8C13.6 10.8 16 12.8 16.2 17Z', maskSky: 'f:M6 15.6A3.4 3.4 0 0 1 6 8.8A4.6 4.6 0 0 1 14.6 8A3.8 3.8 0 0 1 14.6 15.6Z|t:M3 4.6H6M14 3.6H17', maskBackground: 'M3 3H17V17H3Z|g:M3 3H17V17H3Z|o:M10 6A2.4 2.4 0 1 0 10 10.8A2.4 2.4 0 1 0 10 6ZM5.6 17C5.8 13.6 7.4 12 10 12C12.6 12 14.2 13.6 14.4 17Z', maskLinear: 'M3 4H17V16H3Z|f:M3 4H17V7H3Z|g:M3 7H17V11H3Z|t:M3 7H17M3 11H17', maskRadial: `d:${BALL}|f:M10 7A3 3 0 1 0 10 13A3 3 0 1 0 10 7Z`, maskColor: 'M7.4 3A4.4 4.4 0 1 0 7.4 11.8A4.4 4.4 0 1 0 7.4 3ZM12.6 3A4.4 4.4 0 1 0 12.6 11.8A4.4 4.4 0 1 0 12.6 3ZM10 7.8A4.4 4.4 0 1 0 10 16.6A4.4 4.4 0 1 0 10 7.8Z', maskLum: `${BALL}|f:M10 3A7 7 0 0 1 10 17Z`, wb: 'f:M12.4 5.2L14.4 3.2C15.6 2 17.2 2.2 17.6 2.8C18 3.4 18 4.6 16.8 5.6L14.8 7.6L15.8 8.6L14.4 10L10 5.6L11.4 4.2Z|o:M11 7.4L12.8 9.2L6.2 15.8L3.2 16.8L4.4 13.8Z|t:M4 2V7M1.6 4.4H6.4M2.4 2.8L5.6 6M5.6 2.8L2.4 6', target: `M10 5.4A4.6 4.6 0 1 0 10 14.6A4.6 4.6 0 1 0 10 5.4Z|f:M10 8.6A1.4 1.4 0 1 0 10 11.4A1.4 1.4 0 1 0 10 8.6Z|f:M10 .8L11.8 3.4H8.2ZM10 19.2L11.8 16.6H8.2Z`, compare: 'M3 4H17V16H3Z|f:M3 4H10V16H3Z', presets: `M4.4 6.6H17V17H4.4Z|t:M2.6 14V4.6H14.6|f:M10.7 8.2L11.7 10.6L14.2 10.9L12.3 12.5L12.9 15L10.7 13.7L8.5 15L9.1 12.5L7.2 10.9L9.7 10.6Z`, star: `${STAR}`, starFull: `f:${STAR}`, flag: 'M5 2.4V17.6|f:M5 3H16L13.4 6.6L16 10.2H5Z', reject: 'M5 2.4V17.6M5 3H16L13.4 6.6L16 10.2H5Z|b:M8 4.6L12.4 8.8M12.4 4.6L8 8.8', heart: 'f:M10 17L3 9.4A4 4 0 0 1 10 5A4 4 0 0 1 17 9.4Z', straighten: 'M2 12.6L18 7.4|t:M2 15.6H18M5 13.6V15.6M9 12.6V15.6M13 11.4V15.6', library: 'M2.8 3.4H8.6V9.2H2.8ZM11.4 3.4H17.2V9.2H11.4ZM2.8 11.4H8.6V17.2H2.8ZM11.4 11.4H17.2V17.2H11.4Z',
+  /* interface */
+  eye: `${EYE}|f:M10 7.4A2.6 2.6 0 1 0 10 12.6A2.6 2.6 0 1 0 10 7.4Z`, lock: 'f:M4.6 9H15.4V17H4.6Z|M7 9V6.2A3 3 0 0 1 13 6.2V9', lockAlpha: 'M3 3H17V17H3Z|f:M3 3H7.7V7.7H3ZM12.3 3H17V7.7H12.3ZM7.7 7.7H12.3V12.3H7.7ZM3 12.3H7.7V17H3ZM12.3 12.3H17V17H12.3Z', lockPixels: `f:${BRUSH}|f:${TUFT}`, lockPos: 'f:M10 1.6L12.6 4.8H10.8V9.2H15.2V7.4L18.4 10L15.2 12.6V10.8H10.8V15.2H12.6L10 18.4L7.4 15.2H9.2V10.8H4.8V12.6L1.6 10L4.8 7.4V9.2H9.2V4.8H7.4Z', link: 'M8.4 11.6L11.6 8.4|M9.4 6.4L11.4 4.4A3 3 0 0 1 15.6 8.6L13.6 10.6M10.6 13.6L8.6 15.6A3 3 0 0 1 4.4 11.4L6.4 9.4', unlink: 'M9.4 6.4L11.4 4.4A3 3 0 0 1 15.6 8.6L13.6 10.6M10.6 13.6L8.6 15.6A3 3 0 0 1 4.4 11.4L6.4 9.4|t:M3 5.4L5.6 6.6M6 2.6L7 5M17 14.6L14.4 13.4M14 17.4L13 15', trash: 'M4.6 6H15.4L14.4 17.4H5.6Z|M3 4.6H17M7.6 4.6V2.8H12.4V4.6|t:M8 8.4V15M10 8.4V15M12 8.4V15',
+  newLayer: 'o:M3 3H17V12L12 17H3Z|g:M12 12H17L12 17Z|t:M17 12H12V17', newGroup: `o:${FOLDER}`, folder: `o:${FOLDER}|g:M2.5 8.6H17.5V15.8H2.5Z`, addMask: 'M2.8 4H17.2V16H2.8Z|f:M10 6.6A3.4 3.4 0 1 0 10 13.4A3.4 3.4 0 1 0 10 6.6Z', fx: `f:${BALL}|k:M8.6 14.2L10.2 7C10.5 5.8 11.2 5.4 12.4 5.8M8 9.4H11.6`, adjust: `${BALL}|f:M10 3A7 7 0 0 1 10 17Z`, tri: 'f:M6 14H14V6Z', down: 'f:M5 7.4H15L10 13.4Z', right: 'f:M7.4 5V15L13.4 10Z', left: 'f:M12.6 5V15L6.6 10Z', up: 'f:M5 12.6H15L10 6.6Z', check: 'b:M4 10.6L8.2 14.8L16.2 5', cross: 'b:M5 5L15 15M15 5L5 15', plus: 'b:M10 4V16M4 10H16', minus: 'b:M4 10H16', menu: 'f:M3 4H12V5.4H3ZM3 7.6H12V9H3ZM3 11.2H12V12.6H3ZM3 14.8H12V16.2H3ZM13.6 8H18.4L16 11.6Z', more: 'f:M4 8.6H6.8V11.4H4ZM8.6 8.6H11.4V11.4H8.6ZM13.2 8.6H16V11.4H13.2Z',
+  undo: 'M4.6 9C6.6 5.6 11 4.6 14 7C17.4 9.8 16.4 15 12.4 16.4|f:M2.4 5L3.4 11.4L9 8.2Z', redo: 'M15.4 9C13.4 5.6 9 4.6 6 7C2.6 9.8 3.6 15 7.6 16.4|f:M17.6 5L16.6 11.4L11 8.2Z', swap: 'M5 13.4V9A4 4 0 0 1 9 5H13|f:M2.4 12H7.6L5 16ZM12 2.4V7.6L16 5Z', defaults: 'o:M8 8H16V16H8Z|f:M4 4H12V12H4Z', qmOff: 'M2.6 4H17.4V16H2.6Z|M10 6.6A3.4 3.4 0 1 0 10 13.4A3.4 3.4 0 1 0 10 6.6Z', qmOn: 'M2.6 4H17.4V16H2.6Z|g:M2.6 4H17.4V16H2.6Z|o:M10 6.6A3.4 3.4 0 1 0 10 13.4A3.4 3.4 0 1 0 10 6.6Z', screen1: 'M2.6 4H17.4V16H2.6Z|f:M2.6 4H17.4V6.6H2.6Z|t:M5 9H12V13.6H5Z', screen2: 'M2.6 4H17.4V16H2.6Z|f:M2.6 4H17.4V6.6H2.6Z|g:M2.6 6.6H17.4V16H2.6Z', screen3: 'f:M2.6 4H17.4V16H2.6Z', newDoc: 'o:M4.6 2.4H12L15.8 6.2V17.6H4.6Z|M12 2.4V6.2H15.8', open: 'o:M2.4 16.4V4.6H7L8.6 6.4H15V8.4|o:M2.4 16.4L5.2 8.6H18L15.2 16.4Z', save: 'o:M3 3H14.6L17 5.4V17H3Z|f:M6 3H13V8H6Z|M6 17V11.4H14V17|k:M10.6 4.2V6.8', camera: 'o:M2.4 6H6L7.4 4H12.6L14 6H17.6V16H2.4Z|M10 7.8A3 3 0 1 0 10 13.8A3 3 0 1 0 10 7.8Z', docCopy: 'o:M7 2.4H13L16.4 5.8V14H7Z|o:M3.6 5.6H9.6L13 9V17.6H3.6Z', search: LENS, gear: 'f:M8.8 2H11.2L11.6 4.2L13.4 5L15.2 3.6L16.6 5L15.3 6.9L16 8.6L18.2 9V11L16 11.4L15.3 13.1L16.6 15L15.2 16.4L13.4 15L11.6 15.8L11.2 18H8.8L8.4 15.8L6.6 15L4.8 16.4L3.4 15L4.7 13.1L4 11.4L1.8 11V9L4 8.6L4.7 6.9L3.4 5L4.8 3.6L6.6 5L8.4 4.2Z|k:M10 7.8A2.2 2.2 0 1 0 10 12.2A2.2 2.2 0 1 0 10 7.8Z', reset: 'M15 5.6A6.6 6.6 0 1 0 16.6 10|f:M17.4 2.4V7.8H12Z', clip: 'M12 3V9.4C12 11 11 11.6 10 11.6H6|f:M7.6 8L3.4 11.6L7.6 15.2Z', smart: 'M3 3H17V17H3Z|f:M9.4 9.4H17V17H9.4Z', dither: 'f:M3 3H6V6H3ZM9 3H12V6H9ZM6 6H9V9H6ZM12 6H15V9H12ZM3 9H6V12H3ZM9 9H12V12H9ZM6 12H9V15H6ZM12 12H15V15H12Z', panel: 'M2.6 3.4H17.4V16.6H2.6Z|t:M2.6 6.4H17.4M12 6.4V16.6', brushes: `f:M13.4 2C12.2 2.6 8.8 6 7.6 7.6L9 9C10.6 7.8 13.2 3.8 13.4 2Z|f:M7 8.2C5.8 8.3 5.4 9.3 5.2 10.3C5 11.3 4.4 11.9 3.4 12.2C5.4 12.9 8.1 12.4 8.3 9.5Z|M3 16H17|f:M12 9.4H17V11H12ZM12 12.2H17V13.4H12Z`, airbrush: 'o:M9.6 8.6L17 4.4L18 7L11.4 11Z|M7.6 9.4L4 13.6L6.4 15.6L9.8 11.6|t:M2 2.6L4 4.2M1.6 6H4.2M5.4 1.4L6 3.8', pressure: 'o:M13.6 2.4L16.8 5.6L9 13.4L4.6 15L6.2 10.6Z|t:M3 17.6C6 16 9 19 12 17.4', pressureSize: `M7.4 7A4.6 4.6 0 1 0 7.4 16.2A4.6 4.6 0 1 0 7.4 7Z|o:M15.4 1.6L17.8 4L11.8 10L8.6 11.2L9.8 8Z`, pressureOp: `g:M7.4 7A4.6 4.6 0 1 0 7.4 16.2A4.6 4.6 0 1 0 7.4 7Z|d:M7.4 7A4.6 4.6 0 1 0 7.4 16.2A4.6 4.6 0 1 0 7.4 7Z|o:M15.4 1.6L17.8 4L11.8 10L8.6 11.2L9.8 8Z`,
+  selNew: 'M3.6 3.6H16.4V16.4H3.6Z|g:M3.6 3.6H16.4V16.4H3.6Z', selAdd: 'M2.8 2.8H12.4V7.6H17.2V17.2H7.6V12.4H2.8Z|g:M2.8 2.8H12.4V7.6H17.2V17.2H7.6V12.4H2.8Z', selSub: 'M2.8 2.8H12.4V7.6H7.6V12.4H2.8Z|g:M2.8 2.8H12.4V7.6H7.6V12.4H2.8Z|d:M12.4 7.6H17.2V17.2H7.6V12.4', selInt: 'M7.6 7.6H12.4V12.4H7.6Z|g:M7.6 7.6H12.4V12.4H7.6Z|d:M7.6 12.4H2.8V2.8H12.4V7.6|d:M12.4 7.6H17.2V17.2H7.6V12.4',
+  alignL: 'b:M3 2.4V17.6|f:M5 4.6H12V8.4H5ZM5 11.6H17V15.4H5Z', alignCH: 't:M10 2V18|f:M6.4 4.6H13.6V8.4H6.4ZM3.4 11.6H16.6V15.4H3.4Z', alignR: 'b:M17 2.4V17.6|f:M8 4.6H15V8.4H8ZM3 11.6H15V15.4H3Z', alignT: 'b:M2.4 3H17.6|f:M4.6 5H8.4V12H4.6ZM11.6 5H15.4V17H11.6Z', alignCV: 't:M2 10H18|f:M4.6 6.4H8.4V13.6H4.6ZM11.6 3.4H15.4V16.6H11.6Z', alignB: 'b:M2.4 17H17.6|f:M4.6 8H8.4V15H4.6ZM11.6 3H15.4V15H11.6Z', distL: 't:M3.6 2.4V17.6M10.6 2.4V17.6|f:M3.6 5H7.6V15H3.6ZM10.6 7H14.6V13H10.6Z', distCH: 't:M5.6 2.4V17.6M14.4 2.4V17.6|f:M3.6 5H7.6V15H3.6ZM12.4 7H16.4V13H12.4Z', distR: 't:M8 2.4V17.6M16.4 2.4V17.6|f:M4 5H8V15H4ZM12.4 7H16.4V13H12.4Z', distT: 't:M2.4 3.6H17.6M2.4 10.6H17.6|f:M5 3.6H15V7.6H5ZM7 10.6H13V14.6H7Z', distCV: 't:M2.4 5.6H17.6M2.4 14.4H17.6|f:M5 3.6H15V7.6H5ZM7 12.4H13V16.4H7Z', distB: 't:M2.4 8H17.6M2.4 16.4H17.6|f:M5 4H15V8H5ZM7 12.4H13V16.4H7Z', distH: 'f:M2.4 4H5.4V16H2.4ZM14.6 4H17.6V16H14.6ZM8.5 6.4H11.5V13.6H8.5Z|t:M6.2 10H7.8M12.2 10H13.8', distV: 'f:M4 2.4H16V5.4H4ZM4 14.6H16V17.6H4ZM6.4 8.5H13.6V11.5H6.4Z|t:M10 6.2V7.8M10 12.2V13.8',
+  pfUnite: 'M2.8 2.8H12.4V7.6H17.2V17.2H7.6V12.4H2.8Z|f:M2.8 2.8H12.4V7.6H17.2V17.2H7.6V12.4H2.8Z', pfMinus: 'f:M2.8 2.8H12.4V7.6H7.6V12.4H2.8Z|M7.6 7.6H17.2V17.2H7.6Z', pfIntersect: 'f:M7.6 7.6H12.4V12.4H7.6Z|M2.8 2.8H12.4V12.4H2.8ZM7.6 7.6H17.2V17.2H7.6Z', pfExclude: 'f:M2.8 2.8H12.4V7.6H7.6V12.4H2.8ZM17.2 17.2H7.6V12.4H12.4V7.6H17.2Z', pfDivide: 'f:M2.8 2.8H12.4V7H7V12.4H2.8Z|g:M7.8 7.8H12.4V12.4H7.8Z|f:M17.2 17.2H7.6V13.2H13.2V7.6H17.2Z', pfTrim: 'f:M2.8 2.8H12.4V6.8H6.8V12.4H2.8Z|g:M7.6 7.6H17.2V17.2H7.6Z|M7.6 7.6H17.2V17.2H7.6Z', pfMerge: 'g:M2.8 2.8H12.4V7.6H17.2V17.2H7.6V12.4H2.8Z|M2.8 2.8H12.4V7.6H17.2V17.2H7.6V12.4H2.8Z', pfCrop: 'g:M7.6 7.6H12.4V12.4H7.6Z|M7.6 7.6H12.4V12.4H7.6Z|d:M2.8 2.8H12.4V7.6M7.6 12.4H2.8V2.8|d:M12.4 7.6H17.2V17.2H7.6V12.4', pfOutline: 't:M2.8 2.8H12.4V12.4H2.8ZM7.6 7.6H17.2V17.2H7.6Z', pfMinusBack: 'f:M17.2 17.2H7.6V12.4H12.4V7.6H17.2Z|M2.8 2.8H12.4V12.4H2.8Z',
+  capButt: 'f:M3 6H12V14H3Z|t:M3 10H12M12 4V16', capRound: 'f:M3 6H12A4 4 0 0 1 12 14H3Z|t:M12 4V16', capSquare: 'f:M3 6H16V14H3Z|t:M12 4V16', joinMiter: 'f:M3 3H17V8H8V17H3Z', joinRound: 'f:M8 3H17V8H8V17H3V8A5 5 0 0 1 8 3Z', joinBevel: 'f:M8 3H17V8H8V17H3V8Z', strokeCenter: 'M4 4H16V16H4Z|b:M4 4H16V16H4Z', strokeInside: 't:M3 3H17V17H3Z|b:M5 5H15V15H5Z', strokeOutside: 't:M6 6H14V14H6Z|b:M4 4H16V16H4Z',
+  textL: 'M3 4H17M3 8H12M3 12H17M3 16H12', textC: 'M3 4H17M5.5 8H14.5M3 12H17M5.5 16H14.5', textR: 'M3 4H17M8 8H17M3 12H17M8 16H17', textJ: 'M3 4H17M3 8H17M3 12H17M3 16H17', bold: 'f:M5 3H11C14 3 15.2 4.6 15.2 6.5C15.2 8 14.4 9 13 9.5C15 9.9 16 11.3 16 13C16 15.4 14.4 17 11.4 17H5ZM8 5.4V8.6H10.4C11.6 8.6 12.2 8 12.2 7C12.2 6 11.6 5.4 10.4 5.4ZM8 11V14.6H10.8C12.2 14.6 12.8 13.9 12.8 12.8C12.8 11.7 12.2 11 10.8 11Z', italic: 'f:M8 3H15V4.4H12.8L9.8 15.6H12V17H5V15.6H7.2L10.2 4.4H8Z', underline: 'M5 3V9.4C5 15 15 15 15 9.4V3M4 17.4H16', caps: 'f:M1.6 16L5.4 4H7.6L11.4 16H9.2L8.4 13H4.6L3.8 16ZM5.1 11.2H7.9L6.5 6.2Z|f:M12 16L14.2 8.6H15.8L18 16H16.6L16.1 14.2H13.9L13.4 16Z', warpText: 'M2.6 8C7 3 13 3 17.4 8V16C13 11 7 11 2.6 16Z|f:M7.4 7H12.6V8.6H10.8V11.6H9.2V8.6H7.4Z', chars: `f:M2 15L5.6 4H7.6L11.2 15H9.2L8.4 12.4H4.8L4 15ZM5.3 10.8H7.9L6.6 6.6Z|M14.4 4V17|t:M12.6 4H16.2M12.6 17H16.2`,
+  grad_linear: 'M3 4H17V16H3Z|f:M3 4H7V16H3Z|g:M7 4H12V16H7Z', grad_radial: 'M3 4H17V16H3Z|g:M10 5A5 5 0 1 0 10 15A5 5 0 1 0 10 5Z|f:M10 7.6A2.4 2.4 0 1 0 10 12.4A2.4 2.4 0 1 0 10 7.6Z', grad_angle: 'M3 4H17V16H3Z|f:M10 10L17 4V10Z|g:M10 10L17 4H3L10 10Z', grad_reflected: 'M3 4H17V16H3Z|f:M8.4 4H11.6V16H8.4Z|g:M5.6 4H14.4V16H5.6Z', grad_diamond: 'M3 4H17V16H3Z|g:M10 4.6L15.4 10L10 15.4L4.6 10Z|f:M10 7.4L12.6 10L10 12.6L7.4 10Z', grad_free: 'M3 4H17V16H3Z|f:M7 6.4A1.6 1.6 0 1 0 7 9.6A1.6 1.6 0 1 0 7 6.4ZM13 9.4A1.6 1.6 0 1 0 13 12.6A1.6 1.6 0 1 0 13 9.4Z',
+  symmetry: 'd:M10 2V18|M7.6 5C3.6 5 2.4 8 3.4 10.4C4.4 12.8 6.4 14 7.6 14.6M12.4 5C16.4 5 17.6 8 16.6 10.4C15.6 12.8 13.6 14 12.4 14.6', flipH: 'd:M10 2V18|f:M8.4 5V15H2.4Z|M11.6 5V15H17.6Z', flipV: 'd:M2 10H18|f:M5 8.4H15V2.4Z|M5 11.6H15V17.6Z', rot90: 'M4 17.4V10A5 5 0 0 1 9 5H13|f:M12 1.8V8.2L17 5Z', rot270: 'M16 17.4V10A5 5 0 0 0 11 5H7|f:M8 1.8V8.2L3 5Z', noPaint: 'o:M3 3H17V17H3Z|n:M4 16L16 4', reference: 'M3 3H17V17H3Z|f:M3 3H7V7H3Z', info: `${BALL}|b:M10 9V14|f:M9 5.6H11V7.4H9Z`, warn: 'o:M10 2.6L18 16.8H2Z|b:M10 7.6V11.6|f:M9 13H11V15H9Z', grip: 'f:M7 3H9V5H7ZM11 3H13V5H11ZM7 7H9V9H7ZM11 7H13V9H11ZM7 11H9V13H7ZM11 11H13V13H11ZM7 15H9V17H7ZM11 15H13V17H11Z', pin: 'f:M7 2.4H13V4H12V8.4L14.6 11.4H5.4L8 8.4V4H7Z|M10 11.4V17.6', meshIcon: 'M3 3H17V17H3Z|t:M7.7 3V17M12.3 3V17M3 7.7H17M3 12.3H17', min: 'b:M4 15H16', max: 'M3.4 4H16.6V16H3.4Z|b:M3.4 5H16.6', histogram: 'f:M2.6 17V13L5 11L7 6L9.4 3.4L11.4 9L13.4 7L15.6 12L17.4 14V17Z', navigator: 'M3 4H17V16H3Z|b:M7 7H13V12H7Z', paths: 'M4 15C4 7 16 13 16 5|o:M2.4 13.4H5.6V16.6H2.4ZM14.4 3.4H17.6V6.6H14.4Z', channels: 'o:M3 3H12V8H3Z|o:M5.4 6.6H14.4V11.6H5.4Z|o:M7.8 10.2H17V16H7.8Z', layers: 'o:M10 3L18 7.4L10 11.8L2 7.4Z|M3.6 10.4L10 14L16.4 10.4M3.6 13.2L10 16.8L16.4 13.2', history: `${BALL}|M10 5.6V10L13 12`, swatches: 'M3 3H17V17H3Z|t:M3 7.7H17M3 12.3H17M7.7 3V17M12.3 3V17|f:M3 3H7.7V7.7H3ZM12.3 7.7H17V12.3H12.3ZM7.7 12.3H12.3V17H7.7Z', actions: 'f:M6 4V16L15.6 10Z', stop: 'f:M5 5H15V15H5Z', record: 'f:M10 4.6A5.4 5.4 0 1 0 10 15.4A5.4 5.4 0 1 0 10 4.6Z', step: 'f:M4 5V15L11 10Z|b:M14 5V15', appearance: `o:M6.6 3H17V13.4H6.6Z|g:M6.6 3H17V13.4H6.6Z|o:M3 6.6H13.4V17H3Z`, symbols: 'f:M6 2.8A3.2 3.2 0 1 0 6 9.2A3.2 3.2 0 1 0 6 2.8ZM11.4 3H17V9H11.4ZM6 11L9.4 17H2.6ZM14.2 10.8L15.3 13.2L17.8 13.5L15.9 15.2L16.4 17.6L14.2 16.4L12 17.6L12.5 15.2L10.6 13.5L13.1 13.2Z',
 };
+/** Older names used by a few tools. */
+const ALIAS: Record<string, string> = { selection: 'arrow', direct: 'arrowWhite', groupSel: 'arrowPlus', cropPhoto: 'crop', typeAreaV: 'typeArea', typePathV: 'typePath' };
 
-// Pen reused for the vector layer-type icon.
-function glyphsRefPen(): G {
-  return stroke(
-    <>
-      <path d="M6 13l-2 1 1-2 5.5-8.5 2 1.5z" fill="currentColor" />
-      <circle cx="12.3" cy="3" r="1.1" />
-    </>
+type Part = { d: string; k: string };
+const parsed = new Map<string, Part[]>();
+function parts(name: string): Part[] {
+  const n = ICONS[name] ? name : ALIAS[name] ?? 'info';
+  let p = parsed.get(n);
+  if (!p) parsed.set(n, (p = ICONS[n].split('|').map((s) => (s[1] === ':' ? { k: s[0], d: s.slice(2) } : { k: 's', d: s }))));
+  return p;
+}
+export function Icon({ n, size = 18, className, style }: { n: string; size?: number; className?: string; style?: React.CSSProperties }): React.ReactElement {
+  return (
+    <svg className={`ic ${className ?? ''}`} width={size} height={size} viewBox="0 0 20 20" aria-hidden="true" style={style}>
+      {parts(n).map((p, i) => <path key={i} d={p.d} className={`ic-${p.k}`} />)}
+    </svg>
   );
 }
-
-export interface IconProps {
-  name: string;
-  size?: number;
-  className?: string;
-  style?: React.CSSProperties;
-  title?: string;
+/** Standalone markup for pointers: black shapes with a white edge. */
+export function iconSvg(name: string, size: number, halo: boolean): string {
+  const w: Record<string, number> = { s: 1.35, t: 1, b: 2.1, d: 1.3, o: 1.35, f: 0, g: 0, k: 1.8, n: 1.8 }, ps = parts(name);
+  const draw = (p: Part) => { const f = p.k === 'f' ? '#000' : p.k === 'g' ? 'rgba(0,0,0,.35)' : p.k === 'o' ? '#fff' : 'none', s = p.k === 'f' || p.k === 'g' ? 'none' : p.k === 'k' ? '#fff' : '#000'; return `<path d="${p.d}" fill="${f}" stroke="${s}" stroke-width="${w[p.k]}"${p.k === 'd' ? ' stroke-dasharray="2 1.5"' : ''} fill-rule="evenodd" stroke-linejoin="round" stroke-linecap="round"/>`; };
+  const under = halo ? ps.filter((p) => p.k !== 'k').map((p) => `<path d="${p.d}" fill="${p.k === 'f' || p.k === 'o' ? '#fff' : 'none'}" stroke="#fff" stroke-width="${w[p.k] + 2.2}" stroke-linejoin="round" stroke-linecap="round"/>`).join('') : '';
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 20 20">${under}${ps.map(draw).join('')}</svg>`;
 }
-
-export const Icon: React.FC<IconProps> = ({ name, size = 16, className, style, title }) => (
-  <svg
-    width={size}
-    height={size}
-    viewBox="0 0 16 16"
-    className={className}
-    style={{ display: 'block', shapeRendering: 'geometricPrecision', ...style }}
-    aria-hidden={title ? undefined : true}
-    role={title ? 'img' : undefined}
-  >
-    {title ? <title>{title}</title> : null}
-    {glyphs[name] ?? glyphs.generic}
-  </svg>
-);
-
-// Map every registry tool id to a drawn glyph. Anything unmapped falls back to a
-// clean monochrome placeholder (never an emoji).
-export const TOOL_ICON: Record<string, string> = {
-  move: 'move',
-  rectMarquee: 'marqueeRect',
-  ellipseMarquee: 'marqueeEllipse',
-  singleRowMarquee: 'marqueeRect',
-  singleColumnMarquee: 'marqueeRect',
-  lasso: 'lasso',
-  polygonalLasso: 'lassoPoly',
-  magneticLasso: 'lassoMagnet',
-  magicWand: 'wand',
-  quickSelection: 'quickSelect',
-  objectSelection: 'marqueeRect',
-  crop: 'crop',
-  perspectiveCrop: 'crop',
-  slice: 'slice',
-  sliceSelect: 'slice',
-  eyedropper: 'eyedropper',
-  colorSampler: 'colorSampler',
-  ruler: 'ruler',
-  note: 'note',
-  count: 'count',
-  spotHealing: 'healingSpot',
-  healingBrush: 'healing',
-  patch: 'patch',
-  contentAwareMove: 'move',
-  redEye: 'healingSpot',
-  cloneStamp: 'clone',
-  patternStamp: 'patternStamp',
-  brush: 'brush',
-  mixerBrush: 'brush',
-  pencil: 'pencil',
-  colorReplacement: 'colorReplace',
-  eraser: 'eraser',
-  backgroundEraser: 'eraser',
-  magicEraser: 'eraser',
-  gradient: 'gradient',
-  paintBucket: 'bucket',
-  '3dMaterialDrop': 'bucket',
-  blur: 'blur',
-  sharpen: 'sharpen',
-  smudge: 'smudge',
-  dodge: 'dodge',
-  burn: 'burn',
-  sponge: 'sponge',
-  pen: 'pen',
-  curvaturePen: 'pen',
-  addAnchor: 'addAnchor',
-  deleteAnchor: 'deleteAnchor',
-  convertPoint: 'convertPoint',
-  horizontalType: 'type',
-  verticalType: 'typeVertical',
-  horizontalTypeMask: 'typeMask',
-  verticalTypeMask: 'typeMask',
-  selection: 'pathSelect',
-  directSelection: 'directSelect',
-  groupSelection: 'groupSelect',
-  rectangle: 'shapeRect',
-  roundedRectangle: 'shapeRounded',
-  ellipse: 'shapeEllipse',
-  triangle: 'shapePolygon',
-  polygon: 'shapePolygon',
-  line: 'shapeLine',
-  customShape: 'shapeCustom',
-  historyBrush: 'historyBrush',
-  artHistoryBrush: 'historyBrush',
-  hand: 'hand',
-  rotateView: 'rotateView',
-  zoom: 'zoom',
-
-  // ---- Pixel additions ----
-  removeTool: 'healing',
-  measure: 'measure',
-  aiSelectSubject: 'aiSelect',
-  aiSelectSky: 'aiSelect',
-  aiSelectBackground: 'aiSelect',
-  aiSelectPeople: 'aiSelect',
-
-  // ---- Vector ----
-  curvature: 'curvature',
-  smooth: 'smooth',
-  join: 'join',
-  shaper: 'shaper',
-  star: 'star',
-  lineSegment: 'lineSegment',
-  arc: 'arc',
-  spiral: 'spiral',
-  grid: 'gridTool',
-  polarGrid: 'polarGrid',
-  flare: 'flare',
-  paintbrush: 'paintbrushV',
-  blobBrush: 'blobBrush',
-  scissors: 'scissors',
-  knife: 'knife',
-  shapeBuilder: 'shapeBuilder',
-  livePaintBucket: 'livePaint',
-  livePaintSelection: 'livePaint',
-  rotate: 'rotate',
-  reflect: 'reflect',
-  scale: 'scaleTool',
-  shear: 'shear',
-  freeTransform: 'freeTransform',
-  width: 'widthTool',
-  rescale: 'scaleTool',
-  type: 'type',
-  areaType: 'type',
-  typeOnPath: 'type',
-  verticalAreaType: 'typeVertical',
-  verticalTypeOnPath: 'typeVertical',
-  touchType: 'type',
-  symbolSprayer: 'symbol',
-  symbolShifter: 'symbol',
-  symbolScruncher: 'symbol',
-  symbolSizer: 'symbol',
-  symbolSpinner: 'symbol',
-  symbolStainer: 'symbol',
-  symbolScreener: 'symbol',
-  symbolStyler: 'symbol',
-
-  // ---- Photo / develop ----
-  cropOverlay: 'crop',
-  spotRemoval: 'healingSpot',
-  redEyeCorrection: 'healingSpot',
-  adjustmentBrush: 'adjustBrush',
-  graduatedFilter: 'graduated',
-  radialFilter: 'radialFilter',
-  rangeMask: 'rangeMask',
-  whiteBalance: 'whiteBalance',
-  targetedAdjustment: 'targeted',
-};
-
-export const ToolIcon: React.FC<{ toolId: string; size?: number; title?: string }> = ({
-  toolId,
-  size = 18,
-  title,
-}) => <Icon name={TOOL_ICON[toolId] ?? 'generic'} size={size} title={title} />;
-
-export const LAYER_ICON: Record<string, string> = {
-  raster: 'layerRaster',
-  vector: 'layerVector',
-  adjustment: 'layerAdjust',
-  text: 'layerText',
-  fill: 'layerFill',
-  group: 'layerGroup',
-  mask: 'quickMaskOff',
-};
